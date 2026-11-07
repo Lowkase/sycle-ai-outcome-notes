@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sycle — Patient Communications</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sky: {
+              50:  '#F0F8FF',
+              100: '#DFEFFF',
+              200: '#BBDEFB',
+              300: '#8DC4EC',
+              400: '#50A6E0',
+              500: '#298BCE',
+              600: '#1D7AC2',
+              700: '#0065B3',
+              800: '#054F87',
+              900: '#044170',
+              950: '#072A4A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-screen overflow-hidden bg-slate-50 text-sm text-slate-700">
+
+  <!-- Top Bar -->
+  <div id="top-bar" class="fixed top-0 left-0 right-0 h-12 bg-sky-900 text-white flex items-center px-4 z-50">
+    <div class="flex items-center gap-4">
+      <!-- Logo -->
+      <img src="images/icon.png" alt="Sycle" class="h-7 w-auto brightness-0 invert cursor-pointer" onclick="selectModule('dashboard')">
+      <!-- Module Dropdown -->
+      <div class="relative" id="module-dropdown-wrapper">
+        <button onclick="toggleModuleDropdown()" class="bg-sky-800 hover:bg-sky-700 text-white rounded px-3 py-1.5 text-sm font-medium flex items-center gap-2 cursor-pointer border border-sky-700">
+          <i data-lucide="layout-grid" class="w-4 h-4 opacity-80"></i>
+          <span id="module-dropdown-label">Communications</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-70"></i>
+        </button>
+        <div id="module-dropdown" class="hidden absolute top-full left-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-[100]">
+          <a onclick="selectModule('dashboard')" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Dashboard</a>
+          <a onclick="selectModule('communications')" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Communications</a>
+          <a onclick="selectModule('settings')" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Company Settings</a>
+          <a onclick="selectModule('clinic-settings')" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Clinic Settings</a>
+          <a onclick="selectModule('reports')" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Reports</a>
+        </div>
+      </div>
+      <!-- Clinic Picker -->
+      <div class="relative" id="clinic-picker-wrapper">
+        <button onclick="toggleClinicPicker()" class="bg-sky-800 hover:bg-sky-700 text-white rounded px-3 py-1.5 text-sm font-medium flex items-center gap-2 cursor-pointer border border-sky-700">
+          <i data-lucide="building-2" class="w-4 h-4 opacity-80"></i>
+          <span>Portland Hearing Center</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-70"></i>
+        </button>
+        <div id="clinic-picker-dropdown" class="hidden absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-[100]">
+          <div class="px-4 py-2 text-xs font-medium uppercase tracking-wider text-slate-400">Clinics</div>
+          <a class="block px-4 py-2 text-sm text-sky-700 bg-sky-50 font-medium cursor-pointer">Portland Hearing Center</a>
+          <a class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Seattle Sound Clinic</a>
+          <a class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Vancouver Audiology Group</a>
+          <a class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 cursor-pointer">Bellevue Hearing Associates</a>
+        </div>
+      </div>
+    </div>
+    <div class="ml-auto flex items-center gap-2">
+      <!-- Search -->
+      <div class="flex items-center bg-sky-800 border border-sky-700 rounded px-3 py-1.5 gap-2 w-52">
+        <span class="text-sky-400 text-sm flex-1">Search for patients...</span>
+        <i data-lucide="search" class="w-4 h-4 text-sky-400 cursor-pointer hover:text-white shrink-0"></i>
+      </div>
+      <!-- Compose button -->
+      <button class="w-8 h-8 flex items-center justify-center bg-sky-800 border border-sky-700 rounded hover:bg-sky-700 cursor-pointer">
+        <i data-lucide="plus" class="w-4 h-4 text-sky-300"></i>
+      </button>
+      <!-- Bell button -->
+      <button class="h-8 flex items-center gap-1.5 px-2 bg-sky-800 border border-sky-700 rounded hover:bg-sky-700 cursor-pointer relative">
+        <i data-lucide="bell" class="w-4 h-4 text-sky-300"></i>
+        <i data-lucide="chevron-down" class="w-3 h-3 text-sky-400"></i>
+      </button>
+      <!-- Help button -->
+      <button class="h-8 flex items-center gap-1.5 px-2 bg-sky-800 border border-sky-700 rounded hover:bg-sky-700 cursor-pointer">
+        <span class="text-sky-300 text-sm font-bold leading-none">?</span>
+        <i data-lucide="chevron-down" class="w-3 h-3 text-sky-400"></i>
+      </button>
+      <!-- User avatar -->
+      <button class="h-8 flex items-center gap-1.5 px-2 bg-sky-800 border border-sky-700 rounded hover:bg-sky-700 cursor-pointer">
+        <div class="w-6 h-6 rounded-full bg-sky-600 flex items-center justify-center text-xs font-bold text-white">AH</div>
+        <i data-lucide="chevron-down" class="w-3 h-3 text-sky-400"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="flex pt-12 h-screen main-layout">
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="w-52 bg-white border-r border-slate-200 flex flex-col py-4 px-3 gap-1 shrink-0">
+      <!-- Nav items rendered by router/shell -->
+    </div>
+
+    <!-- Content Area -->
+    <div id="content-area" class="flex-1 overflow-auto bg-slate-50 p-6">
+      <!-- Rendered by active screen -->
+    </div>
+
+  </div>
+
+  <!-- Demo / Scenario Controller Panel (fixed overlay, slides in/out) -->
+  <div id="controller-panel" class="fixed top-12 right-0 bottom-0 w-[320px] bg-stone-100 text-stone-800 flex flex-col border-l border-stone-300 z-[300] controller-panel-closed">
+  </div>
+
+  <!-- Floating Demo trigger badge -->
+  <button id="controller-trigger" onclick="toggleController()" class="fixed bottom-5 right-5 z-[400] w-11 h-11 rounded-full bg-stone-400 hover:bg-stone-500 shadow-lg flex items-center justify-center" title="Open Scenario Controller">
+    <i data-lucide="sliders-horizontal" class="w-5 h-5 text-white"></i>
+  </button>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 right-4 z-[9999] flex flex-col gap-2"></div>
+
+  <!-- Scripts in load order -->
+  <script src="data.js"></script>
+  <script src="state.js"></script>
+  <script src="router.js"></script>
+  <script src="controller.js"></script>
+  <script src="screens/dashboard.js"></script>
+  <script src="screens/inbox.js"></script>
+  <script src="screens/settings.js"></script>
+  <script src="screens/patient-summary.js"></script>
+  <script src="screens/comm-log.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1075 @@
+/* Patient Comms Prototype — Custom Styles */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700&display=swap');
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Toast animation */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+.toast-enter {
+  animation: toast-in 200ms ease-out forwards;
+}
+.toast-exit {
+  animation: toast-out 200ms ease-in forwards;
+}
+
+/* Controller panel slide transition */
+#controller-panel {
+  transition: transform 220ms ease-in-out;
+}
+.controller-panel-closed {
+  transform: translateX(100%);
+}
+.controller-panel-open {
+  transform: translateX(0);
+}
+
+/* Push main layout when controller is open */
+#top-bar,
+.main-layout {
+  transition: padding-right 220ms ease-in-out;
+}
+body.controller-open #top-bar,
+body.controller-open .main-layout {
+  padding-right: 320px;
+}
+#controller-trigger {
+  transition: opacity 150ms ease;
+}
+#controller-trigger.hidden-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* WYSIWYG editor */
+.wysiwyg-body {
+  line-height: 1.6;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.wysiwyg-body:empty:before {
+  content: attr(placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+.wysiwyg-body a {
+  color: #0284c7;
+  text-decoration: underline;
+}
+.wysiwyg-body ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.merge-chip {
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: middle;
+}
+
+/* Utility */
+.truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Patient Summary Modal — PSM2 additions (reuses .asm-* base) ── */
+
+/* Tab bar */
+.psm2-tab-bar {
+  display: flex;
+  background: #e6f2f9;
+  border-bottom: 2px solid #0065B3;
+  flex-shrink: 0;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+.psm2-tab {
+  padding: 10px 18px;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  cursor: default;
+  color: #555;
+  font-weight: 400;
+  font-family: 'Roboto', Arial, sans-serif;
+  white-space: nowrap;
+}
+.psm2-tab.active {
+  color: #0078B8;
+  box-shadow: inset 0 -3px 0 #0078B8;
+  font-weight: 500;
+  background: #fff;
+}
+.psm2-tab:hover:not(.active) { background: #d0e8f5; }
+
+/* Comm history table */
+.psm2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+.psm2-table th {
+  padding: 7px 10px;
+  text-align: left;
+  font-weight: 500;
+  color: #313131;
+  background: #e6f2f9;
+  border-bottom: 1px solid #b2d4e8;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.psm2-table td {
+  padding: 8px 10px;
+  color: #222;
+  border-bottom: 1px solid #e8eff5;
+  vertical-align: middle;
+  font-weight: 300;
+}
+.psm2-table tbody tr:hover td { background: #f0f7fc; cursor: pointer; }
+.psm2-table tbody tr:last-child td { border-bottom: none; }
+
+/* Appt row */
+.psm2-appt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e8eff5;
+  font-size: 13px;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+.psm2-appt-row:last-child { border-bottom: none; }
+
+/* Consent toggle row */
+.psm2-consent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid #e8eff5;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+.psm2-consent-row:last-of-type { border-bottom: none; }
+.psm2-consent-label {
+  font-size: 13px;
+  color: #313131;
+  font-weight: 400;
+}
+.psm2-toggle-group {
+  display: inline-flex;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.psm2-toggle-btn {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 14px;
+  border: none;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.psm2-toggle-btn--on-active  { background: #16a34a; color: #fff; }
+.psm2-toggle-btn--off-active { background: #d0d0d0; color: #fff; }
+.psm2-toggle-btn--inactive   { background: #f4f4f5; color: #a1a1aa; }
+
+/* ── Appointment Summary Modal ── */
+.asm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 400;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+}
+.asm-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 900px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  color: #1a2e2c;
+}
+
+/* App bar */
+.asm-app-bar {
+  background: #0078B8;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  flex-shrink: 0;
+}
+.asm-app-bar-title {
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+.asm-app-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.asm-app-bar-btn {
+  background: #fff;
+  color: #0078B8;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  height: 30px;
+  padding: 0 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.asm-app-bar-btn:hover { background: #e8f4fc; }
+.asm-help-badge {
+  background: #c0006e;
+  color: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.asm-close-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  opacity: 0.85;
+}
+.asm-close-btn:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+
+/* Transcription banner */
+.asm-banner {
+  background: #F0F8FF;
+  border-bottom: 1px solid #b3d4ea;
+  padding: 14px 0;
+  flex-shrink: 0;
+}
+.asm-banner-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.asm-banner-left { flex: 1; }
+.asm-banner-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0078B8;
+  cursor: pointer;
+  text-decoration: none;
+}
+.asm-banner-link:hover { text-decoration: none; }
+.asm-banner-desc {
+  font-size: 13px;
+  color: #313131;
+  margin-top: 3px;
+}
+.asm-banner-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+.asm-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #b3d4ea;
+  border-radius: 4px;
+  background: #fff;
+  color: #555;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  cursor: default;
+  white-space: nowrap;
+}
+
+/* Page body */
+.asm-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  width: 100%;
+}
+
+/* Patient card */
+.asm-patient-name {
+  font-size: 24px;
+  font-weight: 100;
+  color: #0078B8;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.asm-patient-meta {
+  font-size: 14px;
+  font-weight: 100;
+  color: #555;
+  display: flex;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+.asm-patient-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.asm-patient-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.asm-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+  white-space: nowrap;
+  border: none;
+}
+.asm-btn--primary {
+  background: #0078B8;
+  color: #fff;
+}
+.asm-btn--ghost {
+  background: transparent;
+  color: #0078B8;
+  border: 1px solid #0078B8;
+}
+.asm-status-label {
+  font-size: 13px;
+  color: #555;
+  white-space: nowrap;
+}
+.asm-status-select {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  padding: 4px 28px 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230078B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;
+  color: #222;
+  appearance: none;
+  cursor: pointer;
+}
+.asm-divider {
+  border: none;
+  border-top: 1px solid #0078B8;
+  margin: 12px 0 14px;
+}
+.asm-info-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #d1dae2;
+  padding-bottom: 10px;
+}
+.asm-info-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.asm-info-label {
+  font-size: 13px;
+  color: #313131;
+  font-weight: 400;
+}
+.asm-info-value {
+  font-size: 14px;
+  color: #222;
+  font-weight: 100;
+}
+.asm-edit-link {
+  font-size: 13px;
+  color: #0078B8;
+  cursor: default;
+  text-align: right;
+  display: block;
+  margin-bottom: 6px;
+}
+.asm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 16px;
+  margin-top: 4px;
+}
+.asm-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.asm-form-field--full {
+  grid-column: 1 / -1;
+}
+.asm-form-label {
+  font-size: 13px;
+  color: #313131;
+  font-weight: 400;
+}
+.asm-form-value {
+  font-size: 13px;
+  color: #222;
+  font-weight: 100;
+}
+.asm-form-value--muted {
+  color: #888;
+  font-style: italic;
+}
+
+/* Accordion list */
+.asm-accordion-list {
+  border-top: 2px solid #0065B3;
+  margin-top: 24px;
+}
+.asm-accordion-item {
+  background: #fff;
+  border-bottom: 1px solid #d1dae2;
+}
+.asm-accordion-header {
+  background: #e6f2f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-top: 2px solid #0065B3;
+  cursor: default;
+  user-select: none;
+}
+.asm-accordion-title {
+  font-size: 17px;
+  font-weight: 300;
+  color: #005f93;
+}
+.asm-accordion-action {
+  font-size: 16px;
+  font-weight: 100;
+  color: #0078B8;
+  cursor: default;
+}
+.asm-accordion-body {
+  padding: 12px 20px;
+  display: none;
+  background: #fff;
+}
+.asm-accordion-body.open { display: block; }
+.asm-accordion-stub {
+  font-size: 12px;
+  color: #999;
+  font-style: italic;
+}
+.asm-close-rate-checks {
+  display: flex;
+  gap: 32px;
+}
+.asm-check-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #333;
+}
+.asm-checkmark {
+  color: #4caf7d;
+  font-size: 15px;
+}
+
+/* Footer */
+.asm-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 0 28px;
+  background: #F0F8FF;
+  border-top: 2px solid #b3d4ea;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+.asm-footer-buttons {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.asm-footer-btn {
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 4px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  cursor: default;
+  border: none;
+}
+.asm-footer-btn--primary { background: #0078B8; color: #fff; }
+.asm-footer-btn--ghost {
+  background: transparent;
+  color: #0078B8;
+  border: 1px solid #0078B8;
+}
+.asm-footer-links {
+  display: flex;
+  gap: 24px;
+}
+.asm-footer-link {
+  font-size: 13px;
+  color: #0078B8;
+  cursor: default;
+  text-decoration: none;
+}
+.asm-footer-link:hover { text-decoration: underline; }
+
+/* Reschedule Dropdown */
+.asm-reschedule-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  width: 300px;
+  background: #fff;
+  border: 1px solid #d1dae2;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 500;
+  display: none;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+}
+
+.asm-reschedule-dropdown.open {
+  display: block;
+}
+
+.asm-reschedule-dropdown-header {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 500;
+  color: #1a2e2c;
+}
+
+.asm-reschedule-dropdown-body {
+  padding: 12px 16px;
+}
+
+.asm-reschedule-field {
+  margin-bottom: 12px;
+}
+
+.asm-reschedule-field:last-child {
+  margin-bottom: 0;
+}
+
+.asm-reschedule-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #313131;
+  margin-bottom: 4px;
+}
+
+.asm-reschedule-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  background: #fff;
+}
+
+.asm-reschedule-input:focus {
+  outline: none;
+  border-color: #0078B8;
+  box-shadow: 0 0 0 2px rgba(0,120,184,0.1);
+}
+
+.asm-reschedule-dropdown-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.asm-reschedule-btn {
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asm-reschedule-btn--primary {
+  background: #0078B8;
+  color: #fff;
+}
+
+.asm-reschedule-btn--primary:hover {
+  background: #005f93;
+}
+
+.asm-reschedule-btn--ghost {
+  background: transparent;
+  color: #0078B8;
+  border: 1px solid #0078B8;
+}
+
+.asm-reschedule-btn--ghost:hover {
+  background: #f0f8ff;
+}
+
+/* Position relative for dropdown container */
+.asm-patient-actions {
+  position: relative;
+}
+
+/* Cancellation Dropdown */
+.asm-cancellation-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  width: 300px;
+  background: #fff;
+  border: 1px solid #d1dae2;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 500;
+  display: none;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+}
+
+.asm-cancellation-dropdown.open {
+  display: block;
+}
+
+.asm-cancellation-dropdown-header {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 500;
+  color: #1a2e2c;
+}
+
+.asm-cancellation-dropdown-body {
+  padding: 12px 16px;
+}
+
+.asm-cancellation-field {
+  margin-bottom: 12px;
+}
+
+.asm-cancellation-field:last-child {
+  margin-bottom: 0;
+}
+
+.asm-cancellation-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #313131;
+  margin-bottom: 4px;
+}
+
+.asm-cancellation-select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  background: #fff;
+}
+
+.asm-cancellation-select:focus {
+  outline: none;
+  border-color: #0078B8;
+  box-shadow: 0 0 0 2px rgba(0,120,184,0.1);
+}
+
+.asm-cancellation-dropdown-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.asm-cancellation-btn {
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asm-cancellation-btn--primary {
+  background: #dc2626;
+  color: #fff;
+}
+
+.asm-cancellation-btn--primary:hover {
+  background: #b91c1c;
+}
+
+.asm-cancellation-btn--primary:disabled {
+  background: #dc2626;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.asm-cancellation-btn--ghost {
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+}
+
+.asm-cancellation-btn--ghost:hover {
+  background: #f9fafb;
+}
+
+/* ════════════════════════════════════════
+   PRO — BUTTON SYSTEM (from recapv1)
+════════════════════════════════════════ */
+.pro-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.pro-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.pro-btn--primary {
+  background: #0078B8;
+  color: #fff;
+}
+.pro-btn--primary:hover:not(:disabled) {
+  background: #005f93;
+}
+
+.pro-btn--icon {
+  padding: 0 10px;
+  gap: 4px;
+}
+
+.pro-btn--ghost {
+  background: transparent;
+  color: #0078B8;
+  padding: 0 8px;
+}
+.pro-btn--ghost:hover:not(:disabled) {
+  color: #111;
+}
+
+.pro-btn--outline {
+  background: #fff;
+  color: #333;
+  border: 1px solid #d0d7de !important;
+  font-size: 12px;
+}
+.pro-btn--outline:hover:not(:disabled) {
+  background: #f6f8fa;
+  border-color: #adb5bd !important;
+}
+
+/* ════════════════════════════════════════
+   PRO — PATIENT SUMMARY MODAL (from recapv1)
+════════════════════════════════════════ */
+.pro-ch-patient-card {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e0e7ef;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.pro-ch-patient-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.pro-ch-upload-box {
+  width: 72px;
+  height: 72px;
+  border: 1px dashed #b0bec5;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #0078B8;
+  cursor: pointer;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.pro-ch-patient-info {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pro-ch-patient-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pro-ch-patient-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a2e2c;
+  font-family: 'Roboto', Arial, sans-serif;
+  margin-bottom: 2px;
+}
+
+.pro-ch-patient-balance {
+  font-size: 10px;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.pro-ch-patient-balance strong {
+  color: #c0392b;
+  font-weight: normal;
+}
+
+.pro-ch-action-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  align-self: center;
+}
+
+.pro-ch-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 12px;
+  column-gap: 24px;
+}
+
+.pro-ch-field {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid #E6E7E8;
+}
+
+.pro-ch-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #1a2e2c;
+  margin-bottom: 2px;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+.pro-ch-field-value {
+  font-size: 13px;
+  color: #6b7280;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+.pro-ch-field-value a {
+  color: #0078B8;
+  text-decoration: none;
+}
+
+.pro-ch-field-value a:hover {
+  text-decoration: underline;
+}
+
+.pro-ch-field-inline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pro-ch-ok-badge {
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.pro-ch-check {
+  color: #78A579;
+}
+
+.pro-ch-tab-bar {
+  display: flex;
+  box-shadow: inset 0 -2px 0 #e0e7ef, 0 4px 6px -2px rgba(0,0,0,0.12);
+  background: #E9F2F8;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.pro-ch-tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: 'Roboto', Arial, sans-serif;
+  color: #555;
+  cursor: pointer;
+  white-space: nowrap;
+  background: none;
+  border: none;
+}
+
+.pro-ch-tab.active {
+  color: #0078B8;
+  box-shadow: inset 0 -3px 0 #0078B8;
+  font-weight: 500;
+}
+
+.pro-ch-toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.pro-ch-main {
+  flex: 1;
+  padding: 16px;
+  font-size: 12px;
+  background: #f8fafc;
+}
+
+.pro-ch-accordion {
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.pro-ch-accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px;
+  height: 41px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Roboto', Arial, sans-serif;
+  color: #1a2e2c;
+  background: #fff;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.pro-ch-accordion-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pro-ch-accordion-body {
+  padding: 16px;
+}
+
+.pro-ch-placeholder {
+  padding: 40px 20px;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+  font-family: 'Roboto', Arial, sans-serif;
+}

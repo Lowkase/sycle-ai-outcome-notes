@@ -1,0 +1,1501 @@
+// Patient Comms Prototype — Inbox Screen
+
+// ─── Inbox state (not persisted — UI-only) ──────────────────────────────────────
+let inboxSearch = "";
+let inboxFilter = "all";
+let inboxSort = "newest";
+let selectedThreads = new Set();
+let inboxStickyThreadIds = new Set();
+
+// Resets inbox to All: clears sticky threads, forces re-render even if hash hasn't changed
+function resetInboxAll() {
+  inboxStickyThreadIds.clear();
+  inboxFilter = 'all';
+  const currentRoute = router.getCurrentRoute();
+  const alreadyOnInboxList = currentRoute === 'inbox' &&
+    (location.hash === '#inbox?filter=all' || location.hash === '#inbox');
+  if (alreadyOnInboxList) {
+    router.rerenderCurrentScreen();
+  } else {
+    router.navigateTo('inbox', { filter: 'all' });
+  }
+}
+
+// Clear sticky threads when navigating back to inbox from outside, or when All filter is explicitly selected
+window.addEventListener("hashchange", function(e) {
+  const getHashPath = url => (url.split("#")[1] || "").split("?")[0];
+  const getHashQuery = url => (url.split("#")[1] || "").split("?")[1] || "";
+  const newPath = getHashPath(e.newURL);
+  const oldPath = getHashPath(e.oldURL);
+  const newFilter = new URLSearchParams(getHashQuery(e.newURL)).get("filter");
+  const newIsInboxList = newPath === "inbox";
+  const oldWasOutsideInbox = !oldPath.startsWith("inbox");
+  if (newIsInboxList && (oldWasOutsideInbox || newFilter === "all")) {
+    inboxStickyThreadIds.clear();
+  }
+});
+
+function buildThreadRow(thread, activeThreadId) {
+  const patient = getPatientById(thread.patientId);
+  const lastMsg = getLatestMessageForThread(thread.id);
+  const isActive = thread.id === activeThreadId;
+  const preview = lastMsg ? (lastMsg.body.length > 45 ? lastMsg.body.slice(0, 45) + '…' : lastMsg.body) : '';
+  const time = lastMsg ? formatTimestamp(lastMsg.timestamp) : '';
+  const isChecked = selectedThreads.has(thread.id);
+  return `
+    <div data-thread-id='${thread.id}' class='flex items-start gap-2 px-3 py-3 border-b border-slate-100 ${isActive ? 'border-l-4 border-l-sky-500 bg-sky-50 hover:bg-sky-100' : 'hover:bg-slate-50'}'>
+      <input type='checkbox' ${isChecked ? 'checked' : ''}
+        onclick='event.stopPropagation(); toggleThreadSelection("${thread.id}");'
+        class='mt-1 w-3.5 h-3.5 rounded border-slate-300 text-sky-600 shrink-0 cursor-pointer'>
+      <button onclick='event.stopPropagation(); toggleThreadStar("${thread.id}")' class='mt-1 pt-0 px-0.5 pb-0.5 rounded shrink-0 hover:bg-slate-200' title='Star'>
+        <i data-lucide='star' class='w-3.5 h-3.5 ${thread.starred ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}'></i>
+      </button>
+      <div onclick='navigateToThreadWithControllerUpdate("${thread.id}")' class='flex items-start gap-2 flex-1 cursor-pointer min-w-0'>
+        <div class='flex-1 min-w-0'>
+          <span class='text-sm ${thread.unread ? 'font-bold text-slate-900' : 'font-medium text-slate-700'} truncate block'>${patient.firstName} ${patient.lastName}</span>
+          <div class='text-xs text-slate-400 truncate mt-0.5'>${preview}</div>
+          <div class='text-[11px] text-slate-400 mt-0.5'>${time}</div>
+        </div>
+        <div class='flex flex-col items-center gap-1 shrink-0 pt-1'>
+          ${!thread.unread && !isActive
+            ? `<button onclick="event.stopPropagation(); markThreadUnread('${thread.id}')" class="p-0.5 rounded hover:bg-slate-200" title="Mark as unread"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-300 hover:text-slate-500"></i></button>`
+            : ''
+          }
+          ${isThreadFailed(thread) ? '<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-red-500"></i>' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildThreadRows(threads, activeThreadId) {
+  return threads.map(t => buildThreadRow(t, activeThreadId)).join('');
+}
+
+function renderThreadList(container, params) {
+  // Read filter from URL params or use current
+  if (params.filter) inboxFilter = params.filter;
+
+  const threads = getThreadsForDisplay(inboxFilter);
+  const activeThreadId = params.threadId || null;
+
+  // Apply search filter + sort
+  const filtered = threads.filter(t => {
+    if (!inboxSearch) return true;
+    const patient = getPatientById(t.patientId);
+    const term = inboxSearch.toLowerCase();
+    return (patient.firstName + " " + patient.lastName).toLowerCase().includes(term) ||
+           patient.phone.includes(term);
+  });
+  const sorted = inboxSort === 'oldest' ? [...filtered].reverse() : filtered;
+
+  return `
+    <div class="w-80 border-r border-slate-200 bg-white flex flex-col h-full shrink-0">
+      <!-- Row 1: Title + action icons -->
+      <div class="flex items-center justify-between px-3 py-2.5 border-b border-slate-200">
+        <span class="font-semibold text-slate-900 text-sm">Messages</span>
+        <div class="flex items-center gap-0.5">
+          <button onclick="openBlastModal()" class="p-1.5 rounded hover:bg-slate-100" title="Clinic Blast">
+            <i data-lucide="radio" class="w-4 h-4 text-slate-500"></i>
+          </button>
+          <button onclick="openNewMessageModal()" class="p-1.5 rounded hover:bg-slate-100" title="New Message">
+            <i data-lucide="square-pen" class="w-4 h-4 text-slate-500"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Row 2: Search -->
+      <div class="px-3 py-2 border-b border-slate-100">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="inbox-search-input" type="text" placeholder="Search patient" value="${inboxSearch}"
+            oninput="inboxSearch = this.value; document.getElementById('inbox-search-clear').classList.toggle('hidden', !this.value); updateThreadListOnly();"
+            class="w-full pl-8 pr-8 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500">
+          <button id="inbox-search-clear" onclick="inboxSearch = ''; document.getElementById('inbox-search-input').value = ''; this.classList.add('hidden'); updateThreadListOnly();"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 ${inboxSearch ? '' : 'hidden'}">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Row 3: Sort -->
+      <div class="flex items-center justify-end px-3 py-1.5 border-b border-slate-100">
+        <button onclick="inboxSort = inboxSort === 'newest' ? 'oldest' : 'newest'; document.getElementById('inbox-sort-label').textContent = inboxSort === 'newest' ? 'Newest' : 'Oldest'; updateThreadListOnly();" class="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700">
+          <i data-lucide="arrow-up-down" class="w-3 h-3"></i>
+          <span id="inbox-sort-label">${inboxSort === 'newest' ? 'Newest' : 'Oldest'}</span>
+        </button>
+      </div>
+      <!-- Bulk toolbar (always visible) -->
+      ${(function() {
+        const allIds = sorted.map(t => `'${t.id}'`).join(',');
+        const allSelected = sorted.length > 0 && sorted.every(t => selectedThreads.has(t.id));
+        const hasSelection = selectedThreads.size > 0;
+        if (hasSelection) {
+          return `
+            <div class="flex items-center gap-1 px-3 h-10 border-b border-slate-200 bg-slate-50 shrink-0">
+              <input type="checkbox" checked onclick="selectedThreads.clear(); router.rerenderCurrentScreen();"
+                class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 cursor-pointer shrink-0">
+              <span class="text-xs text-slate-500">${selectedThreads.size} selected</span>
+              <div class="ml-auto flex items-center gap-0.5">
+                ${inboxFilter === 'archived'
+                  ? `<button onclick="bulkUnarchive()" title="Unarchive" class="p-1.5 rounded hover:bg-slate-200"><i data-lucide="archive-restore" class="w-4 h-4 text-slate-500"></i></button>`
+                  : `<button onclick="bulkArchive()" title="Archive" class="p-1.5 rounded hover:bg-slate-200"><i data-lucide="archive" class="w-4 h-4 text-slate-500"></i></button>`
+                }
+                <button onclick="bulkToggleStar()" title="Star / Unstar" class="p-1.5 rounded hover:bg-slate-200">
+                  <i data-lucide="star" class="w-4 h-4 text-slate-500"></i>
+                </button>
+                <button onclick="bulkMarkRead()" title="Mark as read" class="p-1.5 rounded hover:bg-slate-200">
+                  <i data-lucide="mail-open" class="w-4 h-4 text-slate-500"></i>
+                </button>
+                <button onclick="bulkMarkUnread()" title="Mark as unread" class="p-1.5 rounded hover:bg-slate-200">
+                  <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+                </button>
+                <button onclick="selectedThreads.clear(); router.rerenderCurrentScreen();" title="Clear selection" class="p-1 rounded hover:bg-slate-200">
+                  <i data-lucide="x" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="flex items-center px-3 h-10 border-b border-slate-200 shrink-0">
+              <input type="checkbox" ${allSelected ? 'checked' : ''} onclick="[${allIds}].forEach(id => selectedThreads.add(id)); router.rerenderCurrentScreen();"
+                class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 cursor-pointer" title="Select all">
+            </div>`;
+        }
+      })()}
+      <!-- Thread rows -->
+      <div id="thread-list-rows" class="flex-1 overflow-auto">
+        ${sorted.length === 0 ? '<p class="p-4 text-sm text-slate-400">No threads found.</p>' : ''}
+        ${buildThreadRows(sorted, activeThreadId)}
+      </div>
+    </div>
+  `;
+}
+
+function updateThreadListOnly() {
+  const container = document.getElementById("thread-list-rows");
+  if (!container) { router.rerenderCurrentScreen(); return; }
+  const threads = getThreadsForDisplay(inboxFilter);
+  const activeThreadId = (router.getCurrentParams && router.getCurrentParams().threadId) || null;
+  const filtered = threads.filter(t => {
+    if (!inboxSearch) return true;
+    const patient = getPatientById(t.patientId);
+    const term = inboxSearch.toLowerCase();
+    return (patient.firstName + " " + patient.lastName).toLowerCase().includes(term) ||
+           patient.phone.includes(term);
+  });
+  const sorted = inboxSort === 'oldest' ? [...filtered].reverse() : filtered;
+  container.innerHTML = (sorted.length === 0 ? '<p class="p-4 text-sm text-slate-400">No threads found.</p>' : '') +
+    buildThreadRows(sorted, activeThreadId);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+// ─── Message Drilldown ──────────────────────────────────────────────────────────
+
+let threadSearch = "";
+
+// Chat message filters (UI-only, reset on thread switch)
+let chatFilterChannels = [];          // [] = all; ['sms'], ['email'], ['sms','email']
+let chatFilterDatePreset = 'any';     // 'any' | '7d' | '30d' | '90d' | 'custom'
+let chatFilterDateFrom = '';          // ISO date string (custom range only)
+let chatFilterDateTo = '';            // ISO date string (custom range only)
+
+// Pending values while dropdown is open (applied only on Apply click)
+let chatFilterPending = {
+  channels: [],
+  datePreset: 'any',
+  dateFrom: '',
+  dateTo: ''
+};
+
+function updateThreadSearch(val, threadId) {
+  threadSearch = val;
+  const container = document.getElementById("chat-messages");
+  if (!container) return;
+  const messages = getMessagesForThread(threadId);
+  container.innerHTML = buildChatHtml(messages, threadSearch);
+  const clearBtn = document.getElementById("thread-search-clear");
+  if (clearBtn) clearBtn.classList.toggle("hidden", !val);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+function highlightMatch(text, term) {
+  if (!term) return text;
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="bg-yellow-200 rounded px-0.5">$1</mark>');
+}
+
+function getChatFilterDateBounds() {
+  if (chatFilterDatePreset === 'any') return null;
+  if (chatFilterDatePreset === 'custom') {
+    return {
+      from: chatFilterDateFrom ? new Date(chatFilterDateFrom + 'T00:00:00') : null,
+      to: chatFilterDateTo ? new Date(chatFilterDateTo + 'T23:59:59') : null
+    };
+  }
+  const today = new Date(AppState.demoDate + 'T23:59:59');
+  const days = chatFilterDatePreset === '7d' ? 7 : chatFilterDatePreset === '30d' ? 30 : 90;
+  const from = new Date(today);
+  from.setDate(from.getDate() - days);
+  from.setHours(0, 0, 0, 0);
+  return { from, to: today };
+}
+
+function buildChatHtml(messages, searchTerm) {
+  let filtered = searchTerm
+    ? messages.filter(m => m.body.toLowerCase().includes(searchTerm.toLowerCase()))
+    : messages;
+
+  // Apply channel filter
+  if (chatFilterChannels.length > 0) {
+    filtered = filtered.filter(m => chatFilterChannels.includes(m.channel));
+  }
+
+  // Apply date filter
+  const dateBounds = getChatFilterDateBounds();
+  if (dateBounds) {
+    filtered = filtered.filter(m => {
+      const ts = new Date(m.timestamp);
+      if (dateBounds.from && ts < dateBounds.from) return false;
+      if (dateBounds.to && ts > dateBounds.to) return false;
+      return true;
+    });
+  }
+
+  let lastDate = "";
+  const rows = filtered.map(msg => {
+    const msgDate = new Date(msg.timestamp).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+    let dateSep = "";
+    if (msgDate !== lastDate) {
+      lastDate = msgDate;
+      dateSep = `<div class="flex items-center my-4"><div class="flex-1 border-t border-slate-200"></div><span class="px-3 text-xs text-slate-400">${msgDate}</span><div class="flex-1 border-t border-slate-200"></div></div>`;
+    }
+    const isOutbound = msg.direction === "outbound";
+    const isFailed = msg.status === "failed";
+    const isStaffMessage = msg.messageEvent === "INDIVIDUAL_MESSAGE";
+    const time = new Date(msg.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const channelBadge = msg.channel === "sms"
+      ? '<span class="bg-sky-100 text-sky-700 text-[10px] px-1.5 py-0.5 rounded-full">SMS</span>'
+      : '<span class="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.5 rounded-full">Email</span>';
+    const statusIcon = msg.status === "delivered" ? "✓✓" : msg.status === "sent" ? "✓" : "❌";
+    const staffLabel = msg.staffMember ? `<span class="text-[10px] text-slate-400">— ${msg.staffMember}</span>` : "";
+    const bodyHtml = highlightMatch(msg.body, searchTerm);
+    const outboundBubbleClass = isFailed
+      ? 'bg-red-50 border-2 border-red-300 text-slate-800'
+      : isStaffMessage
+        ? 'bg-sky-600 text-white'
+        : 'bg-white border border-sky-400 text-slate-700';
+    const bubble = isOutbound ? `
+      <div class="flex flex-col items-start max-w-[75%]">
+        <div class="rounded-lg px-4 py-2 text-sm ${outboundBubbleClass}">${bodyHtml}</div>
+        <div class="flex items-center gap-2 mt-1 ${isFailed ? 'w-full' : ''}">
+          <span class="text-[10px] text-slate-400">${time}</span>
+          ${channelBadge}
+          ${isFailed ? `
+            <div class="ml-auto flex items-center gap-1.5">
+              <span class="text-[10px] font-medium text-red-500">Failed to deliver</span>
+              <button onclick="resendMessage('${msg.id}')" class="h-6 flex items-center text-[10px] font-medium text-red-600 border border-red-300 bg-white rounded px-1.5 hover:bg-red-50">Resend</button>
+            </div>
+          ` : `
+            <span class="text-[10px] text-slate-400">${statusIcon}</span>
+            ${staffLabel}
+          `}
+        </div>
+      </div>
+    ` : `
+      <div class="flex flex-col items-end max-w-[75%] ml-auto">
+        <div class="rounded-lg px-4 py-2 text-sm bg-slate-100 text-slate-800">${bodyHtml}</div>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-[10px] text-slate-400">${time}</span>
+          ${channelBadge}
+        </div>
+      </div>
+    `;
+    return dateSep + `<div class="mb-3">${bubble}</div>`;
+  }).join("");
+  const hasActiveFilters = chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any';
+  const emptyMsg = searchTerm
+    ? `No messages match "${searchTerm}".`
+    : hasActiveFilters
+      ? 'No messages match the active filters.'
+      : 'No messages.';
+  return rows || `<p class="text-sm text-slate-400 text-center mt-8">${emptyMsg}</p>`;
+}
+
+// ─── Chat Message Filters ────────────────────────────────────────────────────────
+
+function buildChatFilterChipsHtml(threadId) {
+  const chips = [];
+  if (chatFilterChannels.includes('sms')) {
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-700">SMS <button onclick="clearSingleChatFilter('sms','${threadId}')" class="hover:text-sky-900 leading-none">&times;</button></span>`);
+  }
+  if (chatFilterChannels.includes('email')) {
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">Email <button onclick="clearSingleChatFilter('email','${threadId}')" class="hover:text-indigo-900 leading-none">&times;</button></span>`);
+  }
+  if (chatFilterDatePreset !== 'any') {
+    let label = '';
+    if (chatFilterDatePreset === '7d') label = 'Last 7 days';
+    else if (chatFilterDatePreset === '30d') label = 'Last 30 days';
+    else if (chatFilterDatePreset === '90d') label = 'Last 90 days';
+    else if (chatFilterDatePreset === 'custom') {
+      const f = chatFilterDateFrom || '…';
+      const t = chatFilterDateTo || '…';
+      label = `${f} → ${t}`;
+    }
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">${label} <button onclick="clearSingleChatFilter('date','${threadId}')" class="hover:text-slate-900 leading-none">&times;</button></span>`);
+  }
+  if (chips.length === 0) return '';
+  return `<div class="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b border-slate-100 bg-white">${chips.join('')}<button onclick="clearChatFilters('${threadId}')" class="ml-auto text-xs text-slate-400 hover:text-slate-600 underline whitespace-nowrap">Clear all</button></div>`;
+}
+
+function openChatFilterDropdown(threadId, triggerEl) {
+  // Close if already open
+  const existing = document.getElementById('chat-filter-dropdown');
+  if (existing) { existing.remove(); return; }
+
+  // Seed pending state from applied state
+  chatFilterPending = {
+    channels: [...chatFilterChannels],
+    datePreset: chatFilterDatePreset,
+    dateFrom: chatFilterDateFrom,
+    dateTo: chatFilterDateTo
+  };
+
+  const rect = triggerEl.getBoundingClientRect();
+
+  const dropdown = document.createElement('div');
+  dropdown.id = 'chat-filter-dropdown';
+  dropdown.className = 'fixed z-[500] bg-white border border-slate-200 rounded-lg shadow-xl w-72';
+  dropdown.style.top = (rect.bottom + 6) + 'px';
+  dropdown.style.right = (window.innerWidth - rect.right) + 'px';
+
+  dropdown.innerHTML = `
+    <div class="px-4 pt-4 pb-3 border-b border-slate-100">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Message Type</p>
+      <div class="flex flex-col gap-1.5">
+        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input type="checkbox" id="cf-ch-sms" ${chatFilterPending.channels.includes('sms') ? 'checked' : ''}
+            onchange="chatFilterPending.channels = [...(document.getElementById('cf-ch-sms').checked ? ['sms'] : []), ...(document.getElementById('cf-ch-email').checked ? ['email'] : [])]"
+            class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+          SMS
+        </label>
+        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input type="checkbox" id="cf-ch-email" ${chatFilterPending.channels.includes('email') ? 'checked' : ''}
+            onchange="chatFilterPending.channels = [...(document.getElementById('cf-ch-sms').checked ? ['sms'] : []), ...(document.getElementById('cf-ch-email').checked ? ['email'] : [])]"
+            class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+          Email
+        </label>
+      </div>
+    </div>
+    <div class="px-4 pt-3 pb-3 border-b border-slate-100">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Date Range</p>
+      <div class="flex flex-col gap-1.5">
+        ${['any','7d','30d','90d','custom'].map(preset => {
+          const labels = { any: 'Any time', '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', custom: 'Custom range…' };
+          return `<label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input type="radio" name="cf-date-preset" value="${preset}" ${chatFilterPending.datePreset === preset ? 'checked' : ''}
+              onchange="chatFilterPending.datePreset = '${preset}'; document.getElementById('cf-custom-range').classList.toggle('hidden', '${preset}' !== 'custom')"
+              class="w-4 h-4 accent-sky-600">
+            ${labels[preset]}
+          </label>`;
+        }).join('')}
+        <div id="cf-custom-range" class="${chatFilterPending.datePreset === 'custom' ? '' : 'hidden'} mt-1.5 flex flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500 w-8 shrink-0">From</label>
+            <input type="date" id="cf-date-from" value="${chatFilterPending.dateFrom}"
+              oninput="chatFilterPending.dateFrom = this.value"
+              class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-sky-400">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-500 w-8 shrink-0">To</label>
+            <input type="date" id="cf-date-to" value="${chatFilterPending.dateTo}"
+              oninput="chatFilterPending.dateTo = this.value"
+              class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-sky-400">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between px-4 py-3">
+      <button onclick="clearChatFilters('${threadId}')" class="text-xs text-slate-500 hover:text-slate-700 underline">Clear all</button>
+      <button onclick="applyChatFilters('${threadId}')" class="px-4 py-1.5 text-xs font-medium bg-sky-600 text-white rounded hover:bg-sky-700">Apply</button>
+    </div>
+  `;
+
+  dropdown.addEventListener('click', function(e) { e.stopPropagation(); });
+  document.body.appendChild(dropdown);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+function applyChatFilters(threadId) {
+  chatFilterChannels = [...chatFilterPending.channels];
+  chatFilterDatePreset = chatFilterPending.datePreset;
+  chatFilterDateFrom = chatFilterPending.dateFrom;
+  chatFilterDateTo = chatFilterPending.dateTo;
+
+  document.getElementById('chat-filter-dropdown')?.remove();
+
+  const messages = getMessagesForThread(threadId);
+  const chatEl = document.getElementById('chat-messages');
+  if (chatEl) {
+    chatEl.innerHTML = buildChatHtml(messages, threadSearch);
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+  const chipsEl = document.getElementById('chat-filter-chips');
+  if (chipsEl) {
+    chipsEl.innerHTML = buildChatFilterChipsHtml(threadId);
+  }
+  // Update filter icon color
+  const filterBtn = document.getElementById('chat-filter-btn');
+  if (filterBtn) {
+    const icon = filterBtn.querySelector('i[data-lucide]');
+    const isActive = chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any';
+    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-sky-600' : 'text-slate-400'}`;
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+}
+
+function clearChatFilters(threadId) {
+  chatFilterPending = { channels: [], datePreset: 'any', dateFrom: '', dateTo: '' };
+  chatFilterChannels = [];
+  chatFilterDatePreset = 'any';
+  chatFilterDateFrom = '';
+  chatFilterDateTo = '';
+
+  document.getElementById('chat-filter-dropdown')?.remove();
+
+  const messages = getMessagesForThread(threadId);
+  const chatEl = document.getElementById('chat-messages');
+  if (chatEl) {
+    chatEl.innerHTML = buildChatHtml(messages, threadSearch);
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+  const chipsEl = document.getElementById('chat-filter-chips');
+  if (chipsEl) chipsEl.innerHTML = '';
+
+  const filterBtn = document.getElementById('chat-filter-btn');
+  if (filterBtn) {
+    const icon = filterBtn.querySelector('i[data-lucide]');
+    if (icon) icon.className = 'w-4 h-4 text-slate-400';
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+}
+
+function clearSingleChatFilter(type, threadId) {
+  if (type === 'sms') {
+    chatFilterChannels = chatFilterChannels.filter(c => c !== 'sms');
+  } else if (type === 'email') {
+    chatFilterChannels = chatFilterChannels.filter(c => c !== 'email');
+  } else if (type === 'date') {
+    chatFilterDatePreset = 'any';
+    chatFilterDateFrom = '';
+    chatFilterDateTo = '';
+  }
+  chatFilterPending = {
+    channels: [...chatFilterChannels],
+    datePreset: chatFilterDatePreset,
+    dateFrom: chatFilterDateFrom,
+    dateTo: chatFilterDateTo
+  };
+
+  const messages = getMessagesForThread(threadId);
+  const chatEl = document.getElementById('chat-messages');
+  if (chatEl) {
+    chatEl.innerHTML = buildChatHtml(messages, threadSearch);
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+  const chipsEl = document.getElementById('chat-filter-chips');
+  if (chipsEl) chipsEl.innerHTML = buildChatFilterChipsHtml(threadId);
+
+  const filterBtn = document.getElementById('chat-filter-btn');
+  if (filterBtn) {
+    const icon = filterBtn.querySelector('i[data-lucide]');
+    const isActive = chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any';
+    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-sky-600' : 'text-slate-400'}`;
+    if (typeof lucide !== "undefined") lucide.createIcons();
+  }
+}
+
+function renderDrilldown(threadId) {
+  const thread = getThreadById(threadId);
+  if (!thread) return '<div class="flex-1 flex items-center justify-center text-slate-400">Thread not found</div>';
+
+  const patient = getPatientById(thread.patientId);
+  const messages = getMessagesForThread(threadId);
+  const nextAppt = getNextAppointmentForPatient(patient.id);
+
+  // Status badge helper
+  function apptBadge(state) {
+    const colors = {
+      Confirmed: "bg-green-100 text-green-700",
+      "Not Confirmed": "bg-amber-100 text-amber-700",
+      Cancelled: "bg-red-100 text-red-700",
+      Reschedule: "bg-purple-100 text-purple-700",
+      Completed: "bg-blue-100 text-blue-700",
+      "No-Show": "bg-orange-100 text-orange-700"
+    };
+    return `<span class="text-xs px-2 py-0.5 rounded-full ${colors[state] || 'bg-slate-100 text-slate-600'}">${state}</span>`;
+  }
+
+  // Reset thread search and filters when opening a new thread
+  threadSearch = "";
+  chatFilterChannels = [];
+  chatFilterDatePreset = 'any';
+  chatFilterDateFrom = '';
+  chatFilterDateTo = '';
+  chatFilterPending = { channels: [], datePreset: 'any', dateFrom: '', dateTo: '' };
+
+  const chatHtml = buildChatHtml(messages, threadSearch);
+
+  // Consent advisory
+  const smsConsent = patient.consent.sms && !patient.consent.carrierStop;
+  const emailConsent = patient.consent.email;
+  const consentHtml = `
+    <div class="flex gap-3 text-xs">
+      <span class="${smsConsent ? 'text-green-600' : 'text-red-500 font-medium'}">SMS: ${smsConsent ? '✅ Opted In' : '⚠️ Opted Out'}</span>
+      <span class="${emailConsent ? 'text-green-600' : 'text-red-500 font-medium'}">Email: ${emailConsent ? '✅ Opted In' : '⚠️ Opted Out'}</span>
+    </div>
+  `;
+
+  return `
+    <!-- Center: Chat -->
+    <div class="flex-1 flex flex-col h-full min-w-0">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="font-semibold text-slate-900">${patient.firstName} ${patient.lastName}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="thread-search-input" type="text" placeholder="Search messages…" value="${threadSearch}"
+              oninput="updateThreadSearch(this.value, '${threadId}')"
+              class="pl-7 pr-7 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:border-sky-400 w-44">
+            <button id="thread-search-clear" onclick="updateThreadSearch('', '${threadId}'); document.getElementById('thread-search-input').value = '';" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 ${threadSearch ? '' : 'hidden'}">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <button id="chat-filter-btn" onclick="event.stopPropagation(); openChatFilterDropdown('${threadId}', this)" class="p-1.5 rounded hover:bg-slate-100 relative" title="Filter messages">
+            <i data-lucide="list-filter" class="w-4 h-4 ${(chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any') ? 'text-sky-600' : 'text-slate-400'}"></i>
+          </button>
+          <button onclick="toggleThreadStar('${thread.id}')" class="p-1.5 rounded hover:bg-slate-100" title="Star">
+            <i data-lucide="star" class="w-4 h-4 ${thread.starred ? 'text-amber-400 fill-amber-400' : 'text-slate-400'}"></i>
+          </button>
+          <button onclick="toggleThreadArchive('${thread.id}')" class="p-1.5 rounded hover:bg-slate-100" title="${thread.archived ? 'Unarchive' : 'Archive'}">
+            <i data-lucide="${thread.archived ? 'archive-restore' : 'archive'}" class="w-4 h-4 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Active filter chips -->
+      <div id="chat-filter-chips" class="shrink-0">
+        ${buildChatFilterChipsHtml(threadId)}
+      </div>
+      <!-- Messages -->
+      <div id="chat-messages" class="flex-1 overflow-auto px-4 py-4">
+        ${chatHtml}
+      </div>
+      <!-- Compose -->
+      <div class="border-t border-slate-200 bg-white px-4 py-3 shrink-0">
+        ${patient.consent.carrierStop && !patient.consent.email ? '<div class="text-xs text-red-500 font-medium mb-2">⚠️ This patient has opted out via carrier STOP and has no email on file. No messages can be sent.</div>' : ''}
+        ${patient.consent.carrierStop && patient.consent.email ? '<div class="text-xs text-amber-600 font-medium mb-2">⚠️ SMS opted out via carrier STOP — message will be sent via Email.</div>' : ''}
+        ${!patient.consent.sms && !patient.consent.carrierStop && patient.consent.email ? '<div class="text-xs text-sky-600 font-medium mb-2">📧 This patient receives communications via Email only.</div>' : ''}
+        <div class="flex gap-2">
+          <div class="relative">
+            <button onclick="toggleTemplatedDropdown(event)" class="flex items-center gap-1.5 border border-slate-300 text-slate-600 rounded px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Templated Responses <i data-lucide="chevron-down" class="w-4 h-4 shrink-0"></i></button>
+            <div id="templated-dropdown" class="hidden absolute bottom-full left-0 mb-1 w-64 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 max-h-48 overflow-auto">
+              ${AppState.templatedResponses.map(tr => `
+                <div onclick="insertTemplatedResponse('${tr.id}')" class="px-3 py-2 text-sm hover:bg-sky-50 cursor-pointer">
+                  <div class="font-medium text-slate-700">${tr.title}</div>
+                  <div class="text-xs text-slate-400 truncate">${tr.body.slice(0, 50)}…</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <input id="compose-input" type="text" placeholder="Type a message..." 
+            class="flex-1 border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"
+            onkeydown="if(event.key==='Enter') sendMessage('${thread.id}', '${patient.id}')">
+          <button onclick="sendMessage('${thread.id}', '${patient.id}')" class="bg-sky-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-sky-700">Send</button>
+        </div>
+      </div>
+    </div>
+    <!-- Right: Patient Context -->
+    <div class="w-80 border-l border-slate-200 bg-white flex flex-col h-full shrink-0">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white shrink-0">
+        <span class="font-semibold text-slate-900 text-sm">Patient</span>
+        <div class="w-[52px] h-7"></div>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+      <div class="flex items-center gap-1.5">
+        <button onclick="openPatientSummaryModal('${patient.id}')" class="text-base font-medium text-sky-700 hover:text-sky-900 hover:underline">${patient.firstName} ${patient.lastName}</button>
+        <i data-lucide="external-link" class="w-3 h-3 text-sky-500 shrink-0"></i>
+      </div>
+      <div class="text-xs text-slate-500 mt-1">${patient.phone}</div>
+      <div class="text-xs text-slate-500">${patient.email}</div>
+
+      ${patient.tags && patient.tags.length ? `
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        ${patient.tags.map((tag, i) => {
+          const colors = ["bg-green-100 text-green-700", "bg-teal-100 text-teal-700", "bg-sky-100 text-sky-700", "bg-purple-100 text-purple-700"];
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${colors[i % 4]}">${tag} <span class="opacity-50 cursor-default">&times;</span></span>`;
+        }).join("")}
+      </div>
+      ` : ""}
+
+      <div class="border-t border-stone-200 mt-4"></div>
+
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Last Appointment</h3>
+      ${patient.lastAppointment ? `
+        <div onclick="openLastAppointment('${patient.id}')" class="cursor-pointer rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50 p-2 transition-colors">
+          <div class="text-sm text-slate-700">${formatDate(patient.lastAppointment.date)}</div>
+          <div class="text-xs text-slate-500">${formatTime(patient.lastAppointment.time)} · ${patient.lastAppointment.provider}</div>
+          <div class="text-xs text-slate-500 mt-1">${patient.lastAppointment.type}</div>
+          <div class="mt-2">${apptBadge(patient.lastAppointment.state)}</div>
+        </div>
+      ` : '<p class="text-xs text-slate-400">No previous appointments</p>'}
+
+      ${nextAppt ? `
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-5 mb-2">Next Appointment</h3>
+        <div onclick="openApptSummaryModalForAppointment('${nextAppt.id}')" class="cursor-pointer rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50 p-2 transition-colors">
+          <div class="text-sm text-slate-700">${formatDate(nextAppt.date)}</div>
+          <div class="text-xs text-slate-500">${formatTime(nextAppt.time)} · ${nextAppt.provider}</div>
+          <div class="text-xs text-slate-500 mt-1">${nextAppt.type}</div>
+          <div class="mt-2">${apptBadge(nextAppt.state)}</div>
+        </div>
+      ` : '<p class="text-xs text-slate-400 mt-4">No upcoming appointments</p>'}
+
+      <button onclick="showCreateAppointmentStub('${patient.firstName} ${patient.lastName}')" class="mt-5 w-full px-3 py-1.5 text-xs font-medium bg-white border border-sky-600 text-sky-700 rounded hover:bg-sky-600 hover:text-white transition-colors cursor-pointer">Create New Appointment</button>
+
+      <div class="border-t border-stone-200 mt-5"></div>
+
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Consent</h3>
+      <div class="divide-y divide-slate-100 text-xs">
+        ${[
+          ["SMS",         "sms",         patient.consent.sms,         patient.consent.carrierStop],
+          ["Email",       "email",       patient.consent.email,       false],
+          ["Appointment", "appointment", patient.consent.appointment, false],
+          ["Marketing",   "marketing",   patient.consent.marketing,   false],
+        ].map(([label, key, value, isLocked]) => `
+          <div class="flex items-center justify-between py-1.5">
+            <span class="text-slate-600">${label}</span>
+            ${isLocked ? `
+              <div class="flex items-center gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">${value ? 'On' : 'Off'}</span>
+                <span class="text-red-500" title="Carrier STOP active"><i data-lucide="lock" class="w-3 h-3"></i></span>
+              </div>
+            ` : `
+              <div class="flex items-center gap-0.5">
+                <button onclick="togglePatientConsent('${patient.id}', '${key}', true)" class="px-2 py-0.5 rounded-l-full text-xs ${value ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">On</button>
+                <button onclick="togglePatientConsent('${patient.id}', '${key}', false)" class="px-2 py-0.5 rounded-r-full text-xs ${!value ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">Off</button>
+              </div>
+            `}
+          </div>
+        `).join("")}
+        ${patient.consent.carrierStop ? '<div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-red-600 text-xs font-medium">⚠️ Carrier STOP active — SMS locked until patient texts START.</div>' : ''}
+      </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// ─── Appointment Stub Modals ────────────────────────────────────────────────────
+
+function findLastAppointmentId(patientId, lastApptData) {
+  const appts = getAppointmentsForPatient(patientId);
+  
+  // Try exact match first (if lastApptData exists)
+  if (lastApptData) {
+    const exactMatch = appts.find(a => 
+      a.date === lastApptData.date && 
+      a.time === lastApptData.time
+    );
+    if (exactMatch) return exactMatch.id;
+  }
+  
+  // Fall back to most recent completed appointment
+  const completedAppts = appts
+    .filter(a => a.state === "Completed")
+    .sort((a, b) => {
+      const dateA = new Date(a.date + "T" + a.time);
+      const dateB = new Date(b.date + "T" + b.time);
+      return dateB - dateA; // Most recent first
+    });
+  
+  return completedAppts.length > 0 ? completedAppts[0].id : null;
+}
+
+function openLastAppointment(patientId) {
+  const patient = getPatientById(patientId);
+  if (!patient || !patient.lastAppointment) {
+    showToast("No last appointment found.", "error");
+    return;
+  }
+  
+  const appointmentId = findLastAppointmentId(patientId, patient.lastAppointment);
+  if (!appointmentId) {
+    showToast("Could not find appointment details.", "error");
+    return;
+  }
+  
+  // Check if function exists (from dashboard.js)
+  if (typeof openApptSummaryModalForAppointment === 'function') {
+    openApptSummaryModalForAppointment(appointmentId);
+  } else {
+    // Fallback: navigate to dashboard and open modal there
+    showToast("Opening appointment details...", "info");
+    router.navigateTo('dashboard');
+    setTimeout(() => {
+      if (typeof openApptSummaryModalForAppointment === 'function') {
+        openApptSummaryModalForAppointment(appointmentId);
+      }
+    }, 100);
+  }
+}
+
+function showLastApptStub(patientName, status) {
+  const modal = document.createElement("div");
+  modal.id = "last-appt-stub-modal";
+  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-800">Last Appointment</h2>
+        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+        In the full product, clicking on this will navigate the user to the <strong>Appointment Summary</strong> popup for <strong>${patientName}'s</strong> last appointment marked as <strong>${status}</strong>.
+      </div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("last-appt-stub-modal")?.remove();
+  document.body.appendChild(modal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+function showNextApptStub(patientName) {
+  const modal = document.createElement("div");
+  modal.id = "next-appt-stub-modal";
+  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-800">Next Appointment</h2>
+        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+        In the full product, clicking this will navigate the user to the <strong>Appointment Summary</strong> popup. The user can reschedule or cancel/delete the appointment by changing its status.
+      </div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("next-appt-stub-modal")?.remove();
+  document.body.appendChild(modal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+// ─── Create Appointment Stub Modal ─────────────────────────────────────────────
+
+function showCreateAppointmentStub(patientName) {
+  const existing = document.getElementById("create-appt-stub-modal");
+  if (existing) existing.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "create-appt-stub-modal";
+  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-slate-800">Create New Appointment</h2>
+        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+        In the full product, selecting <strong>Create New Appointment</strong> for <strong>${patientName}</strong> navigates the user to the <strong>Schedule New Appointment</strong> popup to schedule an appointment.
+      </div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+// ─── Inbox actions ──────────────────────────────────────────────────────────────
+
+function toggleThreadStar(threadId) {
+  const thread = getThreadById(threadId);
+  if (thread) {
+    thread.starred = !thread.starred;
+    commitChange();
+  }
+}
+
+function toggleThreadArchive(threadId) {
+  const thread = getThreadById(threadId);
+  if (!thread) return;
+  thread.archived = !thread.archived;
+  persistState();
+  const remaining = getThreadsForDisplay(inboxFilter);
+  if (remaining.length > 0) {
+    router.navigateTo('inbox/thread/' + remaining[0].id);
+  } else {
+    router.navigateTo('inbox', { filter: inboxFilter });
+  }
+}
+
+function markThreadUnread(threadId) {
+  const thread = getThreadById(threadId);
+  if (thread) {
+    thread.unread = true;
+    commitChange();
+  }
+}
+
+function resendMessage(messageId) {
+  const msg = AppState.messages.find(m => m.id === messageId);
+  if (msg) {
+    msg.status = "delivered";
+    commitChange();
+    if (typeof refreshControllerContent === "function") refreshControllerContent();
+    showToast("Message resent successfully.", "success");
+  }
+}
+
+function sendMessage(threadId, patientId) {
+  const input = document.getElementById("compose-input");
+  if (!input || !input.value.trim()) return;
+
+  const patient = getPatientById(patientId);
+  const canSendSms = patient.consent.sms && !patient.consent.carrierStop;
+  const canSendEmail = patient.consent.email;
+  if (!canSendSms && !canSendEmail) return;
+
+  const channel = canSendSms ? "sms" : "email";
+  const body = channel === "sms"
+    ? input.value.trim() + " Reply STOP to opt out."
+    : input.value.trim();
+
+  const newMsg = {
+    id: generateId("m"),
+    threadId: threadId,
+    appointmentId: null,
+    direction: "outbound",
+    channel: channel,
+    messageEvent: "INDIVIDUAL_MESSAGE",
+    body: body,
+    status: "delivered",
+    timestamp: new Date().toISOString(),
+    staffMember: "Staff User"
+  };
+
+  AppState.messages.push(newMsg);
+
+  // Mark thread as read
+  const thread = getThreadById(threadId);
+  if (thread) thread.unread = false;
+
+  commitChange();
+}
+
+function toggleTemplatedDropdown(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById("templated-dropdown");
+  if (dd) dd.classList.toggle("hidden");
+}
+
+function insertTemplatedResponse(responseId) {
+  const resp = AppState.templatedResponses.find(r => r.id === responseId);
+  const input = document.getElementById("compose-input");
+  if (resp && input) {
+    input.value = resp.body;
+    input.focus();
+  }
+  toggleTemplatedDropdown();
+}
+
+// ─── Bulk actions ───────────────────────────────────────────────────────────────
+
+function toggleThreadSelection(threadId) {
+  if (selectedThreads.has(threadId)) {
+    selectedThreads.delete(threadId);
+  } else {
+    selectedThreads.add(threadId);
+  }
+  router.rerenderCurrentScreen();
+}
+
+function bulkArchive() {
+  selectedThreads.forEach(id => {
+    const thread = getThreadById(id);
+    if (thread) thread.archived = true;
+  });
+  selectedThreads.clear();
+  commitChange();
+}
+
+function bulkMarkRead() {
+  selectedThreads.forEach(id => {
+    const thread = getThreadById(id);
+    if (thread) thread.unread = false;
+  });
+  selectedThreads.clear();
+  commitChange();
+}
+
+function bulkUnarchive() {
+  selectedThreads.forEach(id => {
+    const thread = getThreadById(id);
+    if (thread) thread.archived = false;
+  });
+  selectedThreads.clear();
+  commitChange();
+}
+
+function bulkMarkUnread() {
+  selectedThreads.forEach(id => {
+    const thread = getThreadById(id);
+    if (thread) thread.unread = true;
+  });
+  selectedThreads.clear();
+  commitChange();
+}
+
+function bulkToggleStar() {
+  const allStarred = [...selectedThreads].every(id => {
+    const t = getThreadById(id); return t && t.starred;
+  });
+  selectedThreads.forEach(id => {
+    const thread = getThreadById(id);
+    if (thread) thread.starred = !allStarred;
+  });
+  selectedThreads.clear();
+  commitChange();
+}
+
+// ─── New Message Modal ──────────────────────────────────────────────────────────
+
+function openNewMessageModal() {
+  const modal = document.createElement("div");
+  modal.id = "new-message-modal";
+  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="bg-white rounded-lg shadow-xl w-[500px] max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-900">New Message</h2>
+        <button onclick="document.getElementById('new-message-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+      </div>
+      <div class="px-6 py-4 flex-1 overflow-auto">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Patient</label>
+        <input id="nm-patient-search" type="text" placeholder="Search by name..." oninput="filterNewMessagePatients()"
+          class="w-full border border-slate-200 rounded px-3 py-2 text-sm mb-1 focus:outline-none focus:border-sky-500">
+        <div id="nm-patient-results" class="max-h-32 overflow-auto border border-slate-200 rounded mb-3 hidden"></div>
+        <div id="nm-selected-patient" class="hidden mb-3 p-3 bg-slate-50 rounded border border-slate-200"></div>
+        <div id="nm-channel-section" class="mb-3 opacity-40 pointer-events-none">
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Message Type</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" id="nm-ch-sms" onchange="toggleNmChannel('sms')" disabled
+                class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+              SMS
+            </label>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" id="nm-ch-email" onchange="toggleNmChannel('email')" disabled
+                class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+              Email
+            </label>
+          </div>
+          <div id="nm-channel-warning" class="hidden mt-1.5 text-xs text-red-500"></div>
+        </div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Message</label>
+        <div class="flex gap-2 mb-2">
+          <div class="relative">
+            <button onclick="toggleNmTemplated(event)" class="flex items-center gap-1.5 border border-slate-300 text-slate-600 rounded px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Templated Responses <i data-lucide="chevron-down" class="w-4 h-4 shrink-0"></i></button>
+            <div id="nm-templated-dropdown" class="hidden absolute top-full left-0 mt-1 w-64 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 max-h-64 overflow-auto">
+              ${AppState.templatedResponses.map(tr => `
+                <div onclick="insertNmTemplated('${tr.id}')" class="px-3 py-2 text-sm hover:bg-sky-50 cursor-pointer">
+                  <div class="font-medium text-slate-700">${tr.title}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <textarea id="nm-body" rows="3" placeholder="Type a message..."
+          oninput="validateNewMessageForm()"
+          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"></textarea>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="document.getElementById('new-message-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
+        <button id="nm-send-btn" onclick="sendNewMessage()" disabled class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">Send</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
+}
+
+let nmSelectedPatientId = null;
+let nmSelectedChannels = { sms: false, email: false };
+
+function filterNewMessagePatients() {
+  const input = document.getElementById("nm-patient-search");
+  const results = document.getElementById("nm-patient-results");
+  if (!input || !results) return;
+  const term = input.value.toLowerCase();
+  if (!term) { results.classList.add("hidden"); return; }
+
+  const matches = AppState.patients.filter(p =>
+    (p.firstName + " " + p.lastName).toLowerCase().includes(term)
+  ).slice(0, 5);
+
+  if (matches.length === 0) { results.classList.add("hidden"); return; }
+
+  results.classList.remove("hidden");
+  results.innerHTML = matches.map(p => {
+    const sms = p.consent.sms && !p.consent.carrierStop;
+    const email = p.consent.email;
+    return `
+      <div onclick="selectNmPatient('${p.id}')" class="px-3 py-2 hover:bg-sky-50 cursor-pointer flex items-center justify-between">
+        <span class="text-sm text-slate-700">${p.firstName} ${p.lastName}</span>
+        <span class="text-xs text-slate-400">${p.phone}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectNmPatient(patientId) {
+  nmSelectedPatientId = patientId;
+  const patient = getPatientById(patientId);
+  const results = document.getElementById("nm-patient-results");
+  const selected = document.getElementById("nm-selected-patient");
+  const searchInput = document.getElementById("nm-patient-search");
+  if (results) results.classList.add("hidden");
+  if (searchInput) searchInput.value = "";
+
+  const sms = patient.consent.sms && !patient.consent.carrierStop;
+  const email = patient.consent.email;
+
+  if (selected) {
+    selected.classList.remove("hidden");
+    selected.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-slate-900">${patient.firstName} ${patient.lastName}</span>
+        <button onclick="nmDeselectPatient()" class="text-xs text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div class="text-xs text-slate-500 mt-1">${patient.phone} · ${patient.email}</div>
+      <div class="flex gap-3 mt-2 text-xs">
+        <span class="${sms ? 'text-green-600' : 'text-red-500'}">SMS: ${sms ? '✅ Opted In' : '⚠️ Opted Out'}</span>
+        <span class="${email ? 'text-green-600' : 'text-red-500'}">Email: ${email ? '✅ Opted In' : '⚠️ Opted Out'}</span>
+      </div>
+      ${patient.consent.carrierStop ? '<div class="text-xs text-red-500 mt-1 font-medium">⚠️ Carrier STOP active</div>' : ''}
+    `;
+  }
+  nmApplyChannelPresets(sms, email);
+  validateNewMessageForm();
+}
+
+function nmDeselectPatient() {
+  nmSelectedPatientId = null;
+  nmSelectedChannels = { sms: false, email: false };
+  const selected = document.getElementById("nm-selected-patient");
+  if (selected) selected.classList.add("hidden");
+  const section = document.getElementById("nm-channel-section");
+  if (section) {
+    section.classList.add("opacity-40", "pointer-events-none");
+    ["nm-ch-sms", "nm-ch-email"].forEach(id => {
+      const cb = document.getElementById(id);
+      if (cb) { cb.checked = false; cb.disabled = true; }
+    });
+    const warn = document.getElementById("nm-channel-warning");
+    if (warn) { warn.textContent = ""; warn.classList.add("hidden"); }
+  }
+  validateNewMessageForm();
+}
+
+function nmApplyChannelPresets(canSms, canEmail) {
+  const section = document.getElementById("nm-channel-section");
+  if (!section) return;
+  section.classList.remove("opacity-40", "pointer-events-none");
+
+  nmSelectedChannels.sms = canSms;
+  nmSelectedChannels.email = canEmail;
+
+  const smsCb = document.getElementById("nm-ch-sms");
+  const emailCb = document.getElementById("nm-ch-email");
+  const warn = document.getElementById("nm-channel-warning");
+
+  if (smsCb) { smsCb.checked = canSms; smsCb.disabled = !canSms; }
+  if (emailCb) { emailCb.checked = canEmail; emailCb.disabled = !canEmail; }
+
+  if (warn) {
+    if (!canSms && !canEmail) {
+      warn.textContent = "⚠️ This patient cannot receive any messages.";
+      warn.classList.remove("hidden");
+    } else {
+      warn.textContent = "";
+      warn.classList.add("hidden");
+    }
+  }
+}
+
+function toggleNmChannel(ch) {
+  const cb = document.getElementById("nm-ch-" + ch);
+  if (cb) nmSelectedChannels[ch] = cb.checked;
+  validateNewMessageForm();
+}
+
+function validateNewMessageForm() {
+  const btn = document.getElementById("nm-send-btn");
+  if (!btn) return;
+  const hasPatient = !!nmSelectedPatientId;
+  const body = document.getElementById("nm-body");
+  const hasMessage = body && body.value.trim().length > 0;
+  const hasChannel = nmSelectedChannels.sms || nmSelectedChannels.email;
+  btn.disabled = !(hasPatient && hasMessage && hasChannel);
+}
+
+function toggleNmTemplated(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById("nm-templated-dropdown");
+  if (dd) dd.classList.toggle("hidden");
+}
+
+document.addEventListener("click", function(e) {
+  const dd1 = document.getElementById("templated-dropdown");
+  const dd2 = document.getElementById("nm-templated-dropdown");
+  if (dd1) dd1.classList.add("hidden");
+  if (dd2) dd2.classList.add("hidden");
+
+  // Close chat filter dropdown when clicking outside it or the trigger button
+  const filterDropdown = document.getElementById("chat-filter-dropdown");
+  if (filterDropdown) {
+    const filterBtn = document.getElementById("chat-filter-btn");
+    if (!filterDropdown.contains(e.target) && !(filterBtn && filterBtn.contains(e.target))) {
+      filterDropdown.remove();
+    }
+  }
+});
+
+function insertNmTemplated(responseId) {
+  const resp = AppState.templatedResponses.find(r => r.id === responseId);
+  const textarea = document.getElementById("nm-body");
+  if (resp && textarea) { textarea.value = resp.body; textarea.focus(); }
+  toggleNmTemplated();
+  validateNewMessageForm();
+}
+
+function sendNewMessage() {
+  if (!nmSelectedPatientId) { showToast("Please select a patient.", "error"); return; }
+  const textarea = document.getElementById("nm-body");
+  if (!textarea || !textarea.value.trim()) { showToast("Please enter a message.", "error"); return; }
+
+  const patient = getPatientById(nmSelectedPatientId);
+  const thread = getThreadForPatient(nmSelectedPatientId);
+  if (!thread) return;
+
+  const channels = [];
+  if (nmSelectedChannels.sms) channels.push("sms");
+  if (nmSelectedChannels.email) channels.push("email");
+  if (channels.length === 0) { showToast("Please select a message type.", "error"); return; }
+
+  const bodyText = textarea.value.trim();
+  const now = new Date().toISOString();
+
+  channels.forEach(ch => {
+    const body = ch === "sms" ? bodyText + " Reply STOP to opt out." : bodyText;
+    AppState.messages.push({
+      id: generateId("m"),
+      threadId: thread.id,
+      appointmentId: null,
+      direction: "outbound",
+      channel: ch,
+      messageEvent: "INDIVIDUAL_MESSAGE",
+      body: body,
+      status: "delivered",
+      timestamp: now,
+      staffMember: "Staff User"
+    });
+  });
+  thread.unread = false;
+
+  document.getElementById("new-message-modal").remove();
+  nmSelectedPatientId = null;
+  nmSelectedChannels = { sms: false, email: false };
+  commitChange();
+  navigateToThreadWithControllerUpdate(thread.id);
+  showToast("Message sent successfully.", "success");
+}
+
+// ─── Thread Navigation with Controller Auto-population ─────────────────────────────
+
+function navigateToThreadWithControllerUpdate(threadId) {
+  const savedScroll = document.getElementById("thread-list-rows")?.scrollTop ?? 0;
+  router.navigateTo("inbox/thread/" + threadId);
+  
+  // Restore scroll position and trigger controller auto-population after navigation
+  setTimeout(() => {
+    const list = document.getElementById("thread-list-rows");
+    if (list) {
+      list.scrollTop = savedScroll;
+      const activeRow = list.querySelector(`[data-thread-id="${threadId}"]`);
+      if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+    }
+    if (typeof autoPopulateControllerFromThread === 'function') {
+      autoPopulateControllerFromThread(threadId);
+    }
+  }, 50);
+}
+
+// ─── Clinic Blast Modal ─────────────────────────────────────────────────────────
+
+function openBlastModal() {
+  const modal = document.createElement("div");
+  modal.id = "blast-modal";
+  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-900">Clinic Blast</h2>
+        <button onclick="document.getElementById('blast-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+      </div>
+      <div class="px-6 py-4 flex-1 overflow-auto">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Audience</label>
+        <div class="flex flex-col gap-0 mb-4">
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input type="radio" name="blast-audience" value="all" onchange="setBlastAudience('all')" checked
+              class="w-4 h-4 accent-sky-600">
+            All
+          </label>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="radio" name="blast-audience" value="physician" onchange="setBlastAudience('physician')"
+                class="w-4 h-4 accent-sky-600">
+              Physician
+            </label>
+            <select id="blast-physician-select" onchange="setBlastPhysician(this.value)" disabled
+              class="flex-1 border border-slate-200 rounded px-2 py-1.5 text-sm text-slate-700 focus:outline-none focus:border-sky-500 disabled:opacity-40 disabled:cursor-not-allowed">
+              <option value="">Select a physician...</option>
+              ${[...new Set(AppState.appointments.map(a => a.provider))].sort().map(p => `<option value="${p}">${p}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Channel</label>
+        <div class="flex gap-4 mb-4">
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input type="checkbox" id="blast-ch-sms" onchange="setBlastChannel()" checked
+              class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+            SMS
+          </label>
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input type="checkbox" id="blast-ch-email" onchange="setBlastChannel()" checked
+              class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+            Email
+          </label>
+        </div>
+        <div id="blast-audience" class="mb-4 p-3 bg-slate-50 border border-slate-200 rounded text-xs text-slate-600"></div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Message Body</label>
+        <textarea id="blast-body" rows="3" placeholder="Enter your blast message..."
+          oninput="validateBlastForm()"
+          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"></textarea>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="document.getElementById('blast-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
+        <button id="blast-send-btn" onclick="sendBlast()" disabled class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">Send Blast</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  blastChannel = { sms: true, email: true };
+  blastAudience = "all";
+  blastPhysician = "";
+  updateBlastAudience();
+  validateBlastForm();
+}
+
+let blastChannel = { sms: true, email: true };
+let blastAudience = "all";
+let blastPhysician = "";
+let blastPending = { bodyText: "", channels: [], count: 0 };
+
+function setBlastChannel() {
+  const smsCb = document.getElementById("blast-ch-sms");
+  const emailCb = document.getElementById("blast-ch-email");
+  blastChannel.sms = smsCb ? smsCb.checked : false;
+  blastChannel.email = emailCb ? emailCb.checked : false;
+  updateBlastAudience();
+  validateBlastForm();
+}
+
+function setBlastAudience(val) {
+  blastAudience = val;
+  const sel = document.getElementById("blast-physician-select");
+  if (sel) {
+    sel.disabled = val !== "physician";
+    if (val !== "physician") { sel.value = ""; blastPhysician = ""; }
+  }
+  updateBlastAudience();
+  validateBlastForm();
+}
+
+function setBlastPhysician(val) {
+  blastPhysician = val;
+  updateBlastAudience();
+  validateBlastForm();
+}
+
+function validateBlastForm() {
+  const btn = document.getElementById("blast-send-btn");
+  if (!btn) return;
+  const hasChannel = blastChannel.sms || blastChannel.email;
+  const body = document.getElementById("blast-body");
+  const hasMessage = body && body.value.trim().length > 0;
+  const hasAudience = blastAudience === "all" || (blastAudience === "physician" && !!blastPhysician);
+  btn.disabled = !(hasChannel && hasMessage && hasAudience);
+}
+
+function getBlastAudience() {
+  const demoDate = new Date(AppState.demoDate + "T00:00:00");
+  return AppState.patients.filter(p => {
+    if (blastAudience === "physician") {
+      if (!blastPhysician) return false;
+      const hasFutureAppt = AppState.appointments.some(a =>
+        a.patientId === p.id &&
+        a.provider === blastPhysician &&
+        new Date(a.date + "T" + a.time) >= demoDate
+      );
+      if (!hasFutureAppt) return false;
+    }
+    const canSms = p.consent.sms && !p.consent.carrierStop;
+    const canEmail = p.consent.email;
+    if (blastChannel.sms && !blastChannel.email && !canSms) return false;
+    if (blastChannel.email && !blastChannel.sms && !canEmail) return false;
+    if (blastChannel.sms && blastChannel.email && !canSms && !canEmail) return false;
+    return true;
+  });
+}
+
+function updateBlastAudience() {
+  const el = document.getElementById("blast-audience");
+  if (!el) return;
+  const audience = getBlastAudience();
+  el.innerHTML = `<strong>${audience.length}</strong> patient${audience.length !== 1 ? 's' : ''} will receive this message.`;
+}
+
+function sendBlast() {
+  const body = document.getElementById("blast-body");
+  if (!body || !body.value.trim()) { showToast("Please enter a message.", "error"); return; }
+
+  const audience = getBlastAudience();
+  if (audience.length === 0) { showToast("No eligible patients for this blast.", "error"); return; }
+
+  if (!blastChannel.sms && !blastChannel.email) { showToast("Please select at least one channel.", "error"); return; }
+
+  const count = audience.length;
+  const bodyText = body.value.trim();
+  const channels = [blastChannel.sms && "sms", blastChannel.email && "email"].filter(Boolean);
+  const channelLabel = channels.length === 2 ? "SMS and Email" : channels[0].toUpperCase();
+
+  blastPending = { bodyText, channels, count };
+
+  const confirmModal = document.createElement("div");
+  confirmModal.id = "blast-confirm-modal";
+  confirmModal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[300]";
+  confirmModal.innerHTML = `
+    <div class="bg-white rounded-lg shadow-xl w-[420px] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-900">Confirm Blast</h2>
+        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+      </div>
+      <div class="px-6 py-5">
+        <p class="text-sm text-slate-700">You are about to send a <strong>${channelLabel}</strong> message to <strong>${count} patient${count !== 1 ? 's' : ''}</strong>. Would you like to continue?</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
+        <button onclick="confirmSendBlast()" class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700">Yes, Send Blast</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(confirmModal);
+}
+
+function confirmSendBlast() {
+  const { bodyText, channels, count } = blastPending;
+  const audience = getBlastAudience();
+  const now = new Date().toISOString();
+
+  audience.forEach(patient => {
+    const thread = getThreadForPatient(patient.id);
+    if (!thread) return;
+    channels.forEach(ch => {
+      if (ch === "sms" && (!patient.consent.sms || patient.consent.carrierStop)) return;
+      if (ch === "email" && !patient.consent.email) return;
+      AppState.messages.push({
+        id: generateId("m"),
+        threadId: thread.id,
+        appointmentId: null,
+        direction: "outbound",
+        channel: ch,
+        messageEvent: "CLINIC_BLAST",
+        body: bodyText,
+        status: "delivered",
+        timestamp: now,
+        staffMember: null
+      });
+    });
+  });
+
+  document.getElementById("blast-confirm-modal")?.remove();
+  document.getElementById("blast-modal")?.remove();
+  commitChange();
+  showToast(`Blast sent to ${count} patient${count !== 1 ? 's' : ''}.`, "success");
+}
+
+// ─── Screen registrations ───────────────────────────────────────────────────────
+
+router.registerScreen("inbox", function (container, params) {
+  container.innerHTML = `
+    <div class="flex h-full -m-6" style="height: calc(100vh - 3rem);">
+      ${renderThreadList(container, params)}
+      <div class="flex-1 flex items-center justify-center text-slate-400 text-sm">
+        <div class="text-center">
+          <i data-lucide="message-square" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+          <p>Select a conversation to view messages</p>
+        </div>
+      </div>
+    </div>
+  `;
+  if (typeof lucide !== "undefined") lucide.createIcons();
+});
+
+router.registerScreen("inbox/thread", function (container, params) {
+  // Mark thread as read when opened; add to sticky set so it stays in unread group
+  // until the user navigates away from inbox or clicks All
+  const openedThread = getThreadById(params.threadId);
+  if (openedThread && openedThread.unread) {
+    openedThread.unread = false;
+    inboxStickyThreadIds.add(openedThread.id);
+    persistState();
+  }
+
+  container.innerHTML = `
+    <div class="flex h-full -m-6" style="height: calc(100vh - 3rem);">
+      ${renderThreadList(container, params)}
+      ${renderDrilldown(params.threadId)}
+    </div>
+  `;
+  if (typeof lucide !== "undefined") lucide.createIcons();
+
+  // Auto-scroll chat to bottom
+  setTimeout(() => {
+    const chat = document.getElementById("chat-messages");
+    if (chat) chat.scrollTop = chat.scrollHeight;
+  }, 50);
+});
