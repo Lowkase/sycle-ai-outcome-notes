@@ -63,20 +63,6 @@
   </script>
   <style type="text/tailwindcss">
     @layer base {
-      :root {
-        --color-primary: #0B5E57;
-        --color-primary-hover: #094E49;
-        --color-accent: #86E2C6;
-        --color-highlight: #DBF3E6;
-        --color-text: #0F172A;
-        --color-muted: #6B7280;
-        --color-surface: #F8FAF8;
-        --color-border: #E4E9E6;
-        --color-warning-bg: #FEF3C7;
-        --color-warning-text: #92400E;
-        --color-danger: #DC2626;
-        --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-      }
       body { font-feature-settings: 'cv11', 'ss01'; -webkit-font-smoothing: antialiased; }
       h1 { @apply text-[32px] leading-10 font-semibold text-ink; }
       h2 { @apply text-2xl leading-8 font-semibold text-ink; }
@@ -220,11 +206,11 @@
   </div>
 
   <!-- Demo / Scenario Controller Panel (fixed overlay, slides in/out) -->
-  <div id="controller-panel" class="fixed top-14 right-0 bottom-0 w-[320px] bg-stone-100 text-stone-800 flex flex-col border-l border-stone-300 z-[300] controller-panel-closed">
+  <div id="controller-panel" class="fixed top-14 right-0 bottom-0 w-[320px] bg-neutral-50 text-neutral-700 flex flex-col border-l border-neutral-200 z-[300] controller-panel-closed">
   </div>
 
   <!-- Floating Demo trigger badge -->
-  <button id="controller-trigger" onclick="toggleController()" class="fixed bottom-5 right-5 z-[400] w-11 h-11 rounded-full bg-stone-400 hover:bg-stone-500 shadow-lg flex items-center justify-center" title="Open Scenario Controller">
+  <button id="controller-trigger" onclick="toggleController()" class="fixed bottom-5 right-5 z-[400] w-12 h-12 rounded-full bg-ink hover:bg-neutral-800 shadow-pop ring-4 ring-white flex items-center justify-center" title="Open Scenario Controller">
     <i data-lucide="sliders-horizontal" class="w-5 h-5 text-white"></i>
   </button>
 
@@ -234,6 +220,7 @@
   <!-- Scripts in load order -->
   <script src="data.js"></script>
   <script src="state.js"></script>
+  <script src="ui.js"></script>
   <script src="router.js"></script>
   <script src="controller.js"></script>
   <script src="screens/dashboard.js"></script>

@@ -1,5 +1,36 @@
-/* Patient Comms Prototype — Custom Styles */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700&display=swap');
+/* Patient Comms Prototype — Custom Styles
+   Colors come from the design tokens in index.html (Tailwind config + :root vars).
+   The legacy-modal classes below (.psm2-*, .asm-*, .pro-*) only use these variables. */
+:root {
+  --color-primary: #0B5E57;
+  --color-primary-hover: #094E49;
+  --color-primary-500: #16877A;
+  --color-primary-50: #F0F9F5;
+  --color-accent: #86E2C6;
+  --color-highlight: #DBF3E6;
+  --color-highlight-border: #B6EBD8;
+  --color-text: #0F172A;
+  --color-text-secondary: #374151;
+  --color-muted: #6B7280;
+  --color-placeholder: #9AA3A0;
+  --color-surface: #F8FAF8;
+  --color-surface-2: #F1F4F2;
+  --color-border: #E4E9E6;
+  --color-border-strong: #CFD6D2;
+  --color-danger: #DC2626;
+  --color-danger-hover: #B91C1C;
+  --color-danger-bg: #FEF2F2;
+  --color-warning-bg: #FEF3C7;
+  --color-warning-text: #92400E;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-pop: 0 10px 30px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --focus-ring: 0 0 0 3px rgba(11, 94, 87, 0.15);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
 
 /* Scrollbar */
 ::-webkit-scrollbar {
@@ -10,11 +41,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #CFD6D2;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9AA3A0;
 }
 
 /* Toast animation */
@@ -81,11 +112,11 @@ body.controller-open .main-layout {
 }
 .wysiwyg-body:empty:before {
   content: attr(placeholder);
-  color: #94a3b8;
+  color: var(--color-placeholder);
   pointer-events: none;
 }
 .wysiwyg-body a {
-  color: #0284c7;
+  color: var(--color-primary);
   text-decoration: underline;
 }
 .wysiwyg-body ul {
@@ -108,59 +139,62 @@ body.controller-open .main-layout {
 
 /* ── Patient Summary Modal — PSM2 additions (reuses .asm-* base) ── */
 
-/* Tab bar */
+/* Tab bar — underline tabs */
 .psm2-tab-bar {
   display: flex;
-  background: #e6f2f9;
-  border-bottom: 2px solid #0065B3;
+  gap: 4px;
+  padding: 0 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 .psm2-tab {
-  padding: 10px 18px;
-  font-size: 13px;
+  padding: 12px 12px 11px;
+  font-size: 14px;
   background: transparent;
   border: none;
   cursor: default;
-  color: #555;
-  font-weight: 400;
-  font-family: 'Roboto', Arial, sans-serif;
+  color: var(--color-muted);
+  font-weight: 500;
+  font-family: var(--font-sans);
   white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
 }
 .psm2-tab.active {
-  color: #0078B8;
-  box-shadow: inset 0 -3px 0 #0078B8;
-  font-weight: 500;
-  background: #fff;
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+  font-weight: 600;
+  background: transparent;
 }
-.psm2-tab:hover:not(.active) { background: #d0e8f5; }
+.psm2-tab:hover:not(.active) { color: var(--color-text); }
 
 /* Comm history table */
 .psm2-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-family: var(--font-sans);
 }
 .psm2-table th {
-  padding: 7px 10px;
+  padding: 10px 12px;
   text-align: left;
   font-weight: 500;
-  color: #313131;
-  background: #e6f2f9;
-  border-bottom: 1px solid #b2d4e8;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: transparent;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .psm2-table td {
-  padding: 8px 10px;
-  color: #222;
-  border-bottom: 1px solid #e8eff5;
+  padding: 10px 12px;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
-  font-weight: 300;
+  font-weight: 400;
 }
-.psm2-table tbody tr:hover td { background: #f0f7fc; cursor: pointer; }
+.psm2-table tbody tr:hover td { background: var(--color-surface); cursor: pointer; }
 .psm2-table tbody tr:last-child td { border-bottom: none; }
 
 /* Appt row */
@@ -168,98 +202,110 @@ body.controller-open .main-layout {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid #e8eff5;
-  font-size: 13px;
-  font-family: 'Roboto', Arial, sans-serif;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+  font-family: var(--font-sans);
 }
 .psm2-appt-row:last-child { border-bottom: none; }
 
-/* Consent toggle row */
+/* Consent toggle row — segmented On/Off */
 .psm2-consent-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 0;
-  border-bottom: 1px solid #e8eff5;
-  font-family: 'Roboto', Arial, sans-serif;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-sans);
 }
 .psm2-consent-row:last-of-type { border-bottom: none; }
 .psm2-consent-label {
-  font-size: 13px;
-  color: #313131;
+  font-size: 14px;
+  color: var(--color-text-secondary);
   font-weight: 400;
 }
 .psm2-toggle-group {
   display: inline-flex;
-  border-radius: 4px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
   overflow: hidden;
 }
 .psm2-toggle-btn {
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
-  padding: 4px 14px;
+  padding: 3px 12px;
   border: none;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   line-height: 1.4;
 }
-.psm2-toggle-btn--on-active  { background: #16a34a; color: #fff; }
-.psm2-toggle-btn--off-active { background: #d0d0d0; color: #fff; }
-.psm2-toggle-btn--inactive   { background: #f4f4f5; color: #a1a1aa; }
+.psm2-toggle-btn--on-active  { background: var(--color-primary); color: #fff; box-shadow: var(--shadow-card); }
+.psm2-toggle-btn--off-active { background: #fff; color: var(--color-danger); box-shadow: var(--shadow-card); }
+.psm2-toggle-btn--inactive   { background: transparent; color: var(--color-muted); }
+.psm2-toggle-btn--inactive:hover { color: var(--color-text); }
 
 /* ── Appointment Summary Modal ── */
 .asm-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.55);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
   z-index: 400;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   overflow-y: auto;
+  padding: 24px 16px;
 }
 .asm-modal {
   background: #fff;
   width: 100%;
   max-width: 900px;
-  min-height: 100vh;
+  min-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-  color: #1a2e2c;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
 }
 
 /* App bar */
 .asm-app-bar {
-  background: #0078B8;
-  color: #fff;
+  background: #fff;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 24px;
+  padding: 16px 24px;
   flex-shrink: 0;
 }
 .asm-app-bar-title {
-  font-size: 26px;
-  font-weight: 300;
-  letter-spacing: 0.01em;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .asm-app-bar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .asm-app-bar-btn {
   background: #fff;
-  color: #0078B8;
-  border: 2px solid #fff;
-  border-radius: 4px;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  height: 30px;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  height: 34px;
   padding: 0 12px;
   cursor: pointer;
   display: inline-flex;
@@ -267,10 +313,10 @@ body.controller-open .main-layout {
   gap: 6px;
   white-space: nowrap;
 }
-.asm-app-bar-btn:hover { background: #e8f4fc; }
+.asm-app-bar-btn:hover { background: var(--color-surface); }
 .asm-help-badge {
-  background: #c0006e;
-  color: #fff;
+  background: var(--color-highlight);
+  color: var(--color-primary);
   border-radius: 50%;
   width: 20px;
   height: 20px;
@@ -284,45 +330,46 @@ body.controller-open .main-layout {
 .asm-close-btn {
   background: transparent;
   border: none;
-  color: #fff;
+  color: var(--color-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
-  opacity: 0.85;
 }
-.asm-close-btn:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+.asm-close-btn:hover { color: var(--color-text); background: var(--color-surface-2); }
 
 /* Transcription banner */
 .asm-banner {
-  background: #F0F8FF;
-  border-bottom: 1px solid #b3d4ea;
+  background: var(--color-primary-50);
+  border-bottom: 1px solid var(--color-highlight);
   padding: 14px 0;
   flex-shrink: 0;
 }
 .asm-banner-inner {
   max-width: 860px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 .asm-banner-left { flex: 1; }
 .asm-banner-link {
   font-size: 14px;
-  font-weight: 500;
-  color: #0078B8;
+  font-weight: 600;
+  color: var(--color-primary);
   cursor: pointer;
   text-decoration: none;
 }
-.asm-banner-link:hover { text-decoration: none; }
+.asm-banner-link:hover { text-decoration: underline; }
 .asm-banner-desc {
   font-size: 13px;
-  color: #313131;
-  margin-top: 3px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
 }
 .asm-banner-right {
   flex-shrink: 0;
@@ -333,14 +380,15 @@ body.controller-open .main-layout {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
+  height: 32px;
   padding: 0 12px;
-  border: 1px solid #b3d4ea;
-  border-radius: 4px;
+  border: 1px solid var(--color-highlight-border);
+  border-radius: var(--radius-md);
   background: #fff;
-  color: #555;
-  font-family: 'Roboto', Arial, sans-serif;
+  color: var(--color-primary);
+  font-family: var(--font-sans);
   font-size: 13px;
+  font-weight: 500;
   cursor: default;
   white-space: nowrap;
 }
@@ -349,32 +397,37 @@ body.controller-open .main-layout {
 .asm-page {
   max-width: 860px;
   margin: 0 auto;
-  padding: 16px 20px 32px;
+  padding: 20px 24px 32px;
   width: 100%;
 }
 
 /* Patient card */
 .asm-patient-name {
   font-size: 24px;
-  font-weight: 100;
-  color: #0078B8;
-  line-height: 1.2;
-  margin-bottom: 4px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  line-height: 32px;
+  margin-bottom: 2px;
 }
 .asm-patient-meta {
   font-size: 14px;
-  font-weight: 100;
-  color: #555;
+  font-weight: 400;
+  color: var(--color-muted);
   display: flex;
-  gap: 20px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-bottom: 8px;
 }
+.asm-patient-meta > span { white-space: nowrap; }
 .asm-patient-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 16px;
   margin-bottom: 6px;
 }
+.asm-patient-header > :first-child { min-width: 0; }
 .asm-patient-actions {
   display: flex;
   align-items: center;
@@ -382,55 +435,60 @@ body.controller-open .main-layout {
   flex-shrink: 0;
 }
 .asm-btn {
-  height: 32px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: 4px;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 400;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: default;
   white-space: nowrap;
   border: none;
 }
 .asm-btn--primary {
-  background: #0078B8;
+  background: var(--color-primary);
   color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
+.asm-btn--primary:hover { background: var(--color-primary-hover); }
 .asm-btn--ghost {
-  background: transparent;
-  color: #0078B8;
-  border: 1px solid #0078B8;
+  background: #fff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
 }
+.asm-btn--ghost:hover { background: var(--color-surface); }
 .asm-status-label {
   font-size: 13px;
-  color: #555;
+  color: var(--color-muted);
   white-space: nowrap;
 }
 .asm-status-select {
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-  padding: 4px 28px 4px 8px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230078B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;
-  color: #222;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--color-text);
   appearance: none;
   cursor: pointer;
 }
+.asm-status-select:focus { outline: none; border-color: var(--color-primary); box-shadow: var(--focus-ring); }
 .asm-divider {
   border: none;
-  border-top: 1px solid #0078B8;
-  margin: 12px 0 14px;
+  border-top: 1px solid var(--color-border);
+  margin: 14px 0 16px;
 }
 .asm-info-row {
   display: flex;
   gap: 0;
-  margin-bottom: 10px;
-  border-bottom: 1px solid #d1dae2;
-  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 12px;
 }
 .asm-info-cell {
   flex: 1;
@@ -439,18 +497,19 @@ body.controller-open .main-layout {
   gap: 2px;
 }
 .asm-info-label {
-  font-size: 13px;
-  color: #313131;
-  font-weight: 400;
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 500;
 }
 .asm-info-value {
   font-size: 14px;
-  color: #222;
-  font-weight: 100;
+  color: var(--color-text);
+  font-weight: 500;
 }
 .asm-edit-link {
   font-size: 13px;
-  color: #0078B8;
+  font-weight: 600;
+  color: var(--color-primary);
   cursor: default;
   text-align: right;
   display: block;
@@ -471,59 +530,67 @@ body.controller-open .main-layout {
   grid-column: 1 / -1;
 }
 .asm-form-label {
-  font-size: 13px;
-  color: #313131;
-  font-weight: 400;
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 500;
 }
 .asm-form-value {
-  font-size: 13px;
-  color: #222;
-  font-weight: 100;
+  font-size: 14px;
+  color: var(--color-text);
+  font-weight: 400;
 }
 .asm-form-value--muted {
-  color: #888;
+  color: var(--color-placeholder);
   font-style: italic;
 }
 
-/* Accordion list */
+/* Accordion list — stacked cards */
 .asm-accordion-list {
-  border-top: 2px solid #0065B3;
+  border-top: none;
   margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .asm-accordion-item {
   background: #fff;
-  border-bottom: 1px solid #d1dae2;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 .asm-accordion-header {
-  background: #e6f2f9;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
-  border-top: 2px solid #0065B3;
+  padding: 12px 16px;
+  border-top: none;
   cursor: default;
   user-select: none;
 }
+.asm-accordion-header:hover { background: var(--color-surface); }
 .asm-accordion-title {
-  font-size: 17px;
-  font-weight: 300;
-  color: #005f93;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
 }
 .asm-accordion-action {
-  font-size: 16px;
-  font-weight: 100;
-  color: #0078B8;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-muted);
   cursor: default;
 }
 .asm-accordion-body {
-  padding: 12px 20px;
+  padding: 12px 16px 16px;
   display: none;
   background: #fff;
+  border-top: 1px solid var(--color-border);
 }
 .asm-accordion-body.open { display: block; }
 .asm-accordion-stub {
-  font-size: 12px;
-  color: #999;
+  font-size: 13px;
+  color: var(--color-placeholder);
   font-style: italic;
 }
 .asm-close-rate-checks {
@@ -534,11 +601,11 @@ body.controller-open .main-layout {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  color: #333;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 .asm-checkmark {
-  color: #4caf7d;
+  color: var(--color-primary-500);
   font-size: 15px;
 }
 
@@ -547,150 +614,157 @@ body.controller-open .main-layout {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 28px 0 28px;
-  background: #F0F8FF;
-  border-top: 2px solid #b3d4ea;
+  gap: 14px;
+  padding: 20px 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
   margin-top: auto;
   flex-shrink: 0;
 }
 .asm-footer-buttons {
   display: flex;
-  gap: 20px;
+  gap: 12px;
   align-items: center;
 }
 .asm-footer-btn {
-  height: 36px;
+  height: 38px;
   padding: 0 20px;
-  border-radius: 4px;
-  font-family: 'Roboto', Arial, sans-serif;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   cursor: default;
   border: none;
 }
-.asm-footer-btn--primary { background: #0078B8; color: #fff; }
+.asm-footer-btn--primary { background: var(--color-primary); color: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.asm-footer-btn--primary:hover { background: var(--color-primary-hover); }
 .asm-footer-btn--ghost {
-  background: transparent;
-  color: #0078B8;
-  border: 1px solid #0078B8;
+  background: #fff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
 }
+.asm-footer-btn--ghost:hover { background: var(--color-surface-2); }
 .asm-footer-links {
   display: flex;
   gap: 24px;
 }
 .asm-footer-link {
   font-size: 13px;
-  color: #0078B8;
+  font-weight: 500;
+  color: var(--color-primary);
   cursor: default;
   text-decoration: none;
 }
 .asm-footer-link:hover { text-decoration: underline; }
 
-/* Reschedule Dropdown */
-.asm-reschedule-dropdown {
+/* Reschedule + Cancellation dropdowns (shared look) */
+.asm-reschedule-dropdown,
+.asm-cancellation-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 4px;
+  margin-top: 6px;
   width: 300px;
   background: #fff;
-  border: 1px solid #d1dae2;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
   z-index: 500;
   display: none;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  overflow: hidden;
 }
-
-.asm-reschedule-dropdown.open {
+.asm-reschedule-dropdown.open,
+.asm-cancellation-dropdown.open {
   display: block;
 }
-
-.asm-reschedule-dropdown-header {
-  padding: 12px 16px 8px;
-  border-bottom: 1px solid #e5e7eb;
-  font-weight: 500;
-  color: #1a2e2c;
+.asm-reschedule-dropdown-header,
+.asm-cancellation-dropdown-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+  color: var(--color-text);
 }
-
-.asm-reschedule-dropdown-body {
-  padding: 12px 16px;
+.asm-reschedule-dropdown-body,
+.asm-cancellation-dropdown-body {
+  padding: 14px 16px;
 }
-
-.asm-reschedule-field {
+.asm-reschedule-field,
+.asm-cancellation-field {
   margin-bottom: 12px;
 }
-
-.asm-reschedule-field:last-child {
+.asm-reschedule-field:last-child,
+.asm-cancellation-field:last-child {
   margin-bottom: 0;
 }
-
-.asm-reschedule-label {
+.asm-reschedule-label,
+.asm-cancellation-label {
   display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: #313131;
-  margin-bottom: 4px;
-}
-
-.asm-reschedule-input {
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  font-family: 'Roboto', Arial, sans-serif;
   font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+.asm-reschedule-input,
+.asm-cancellation-select {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text);
   background: #fff;
 }
-
-.asm-reschedule-input:focus {
+.asm-reschedule-input:focus,
+.asm-cancellation-select:focus {
   outline: none;
-  border-color: #0078B8;
-  box-shadow: 0 0 0 2px rgba(0,120,184,0.1);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
 }
-
-.asm-reschedule-dropdown-footer {
+.asm-reschedule-dropdown-footer,
+.asm-cancellation-dropdown-footer {
   padding: 12px 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
   display: flex;
   gap: 8px;
   justify-content: flex-end;
 }
-
-.asm-reschedule-btn {
-  padding: 6px 12px;
-  border-radius: 3px;
-  font-family: 'Roboto', Arial, sans-serif;
+.asm-reschedule-btn,
+.asm-cancellation-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   cursor: pointer;
   border: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-
-.asm-reschedule-btn--primary {
-  background: #0078B8;
-  color: #fff;
+.asm-reschedule-btn--primary { background: var(--color-primary); color: #fff; }
+.asm-reschedule-btn--primary:hover { background: var(--color-primary-hover); }
+.asm-reschedule-btn--ghost,
+.asm-cancellation-btn--ghost {
+  background: #fff;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
 }
-
-.asm-reschedule-btn--primary:hover {
-  background: #005f93;
-}
-
-.asm-reschedule-btn--ghost {
-  background: transparent;
-  color: #0078B8;
-  border: 1px solid #0078B8;
-}
-
-.asm-reschedule-btn--ghost:hover {
-  background: #f0f8ff;
+.asm-reschedule-btn--ghost:hover,
+.asm-cancellation-btn--ghost:hover { background: var(--color-surface-2); }
+.asm-cancellation-btn--primary { background: var(--color-danger); color: #fff; }
+.asm-cancellation-btn--primary:hover { background: var(--color-danger-hover); }
+.asm-cancellation-btn--primary:disabled {
+  background: var(--color-danger);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Position relative for dropdown container */
@@ -698,378 +772,255 @@ body.controller-open .main-layout {
   position: relative;
 }
 
-/* Cancellation Dropdown */
-.asm-cancellation-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 4px;
-  width: 300px;
-  background: #fff;
-  border: 1px solid #d1dae2;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  z-index: 500;
-  display: none;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-}
-
-.asm-cancellation-dropdown.open {
-  display: block;
-}
-
-.asm-cancellation-dropdown-header {
-  padding: 12px 16px 8px;
-  border-bottom: 1px solid #e5e7eb;
-  font-weight: 500;
-  color: #1a2e2c;
-}
-
-.asm-cancellation-dropdown-body {
-  padding: 12px 16px;
-}
-
-.asm-cancellation-field {
-  margin-bottom: 12px;
-}
-
-.asm-cancellation-field:last-child {
-  margin-bottom: 0;
-}
-
-.asm-cancellation-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: #313131;
-  margin-bottom: 4px;
-}
-
-.asm-cancellation-select {
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-  background: #fff;
-}
-
-.asm-cancellation-select:focus {
-  outline: none;
-  border-color: #0078B8;
-  box-shadow: 0 0 0 2px rgba(0,120,184,0.1);
-}
-
-.asm-cancellation-dropdown-footer {
-  padding: 12px 16px;
-  border-top: 1px solid #e5e7eb;
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.asm-cancellation-btn {
-  padding: 6px 12px;
-  border-radius: 3px;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  cursor: pointer;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.asm-cancellation-btn--primary {
-  background: #dc2626;
-  color: #fff;
-}
-
-.asm-cancellation-btn--primary:hover {
-  background: #b91c1c;
-}
-
-.asm-cancellation-btn--primary:disabled {
-  background: #dc2626;
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.asm-cancellation-btn--ghost {
-  background: transparent;
-  color: #6b7280;
-  border: 1px solid #d1d5db;
-}
-
-.asm-cancellation-btn--ghost:hover {
-  background: #f9fafb;
-}
-
 /* ════════════════════════════════════════
-   PRO — BUTTON SYSTEM (from recapv1)
+   PRO — BUTTON SYSTEM
 ════════════════════════════════════════ */
 .pro-btn {
-  height: 32px;
+  height: 34px;
   padding: 0 14px;
-  border-radius: 4px;
-  font-family: 'Roboto', Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 400;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   cursor: pointer;
   white-space: nowrap;
   border: none;
   text-decoration: none;
   line-height: 1;
 }
-
 .pro-btn svg {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
   stroke: currentColor;
 }
-
 .pro-btn--primary {
-  background: #0078B8;
+  background: var(--color-primary);
   color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 .pro-btn--primary:hover:not(:disabled) {
-  background: #005f93;
+  background: var(--color-primary-hover);
 }
-
 .pro-btn--icon {
   padding: 0 10px;
   gap: 4px;
 }
-
 .pro-btn--ghost {
   background: transparent;
-  color: #0078B8;
+  color: var(--color-primary);
   padding: 0 8px;
 }
 .pro-btn--ghost:hover:not(:disabled) {
-  color: #111;
+  background: var(--color-primary-50);
 }
-
 .pro-btn--outline {
   background: #fff;
-  color: #333;
-  border: 1px solid #d0d7de !important;
-  font-size: 12px;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong) !important;
+  font-size: 13px;
 }
 .pro-btn--outline:hover:not(:disabled) {
-  background: #f6f8fa;
-  border-color: #adb5bd !important;
+  background: var(--color-surface);
+  border-color: var(--color-placeholder) !important;
 }
 
 /* ════════════════════════════════════════
-   PRO — PATIENT SUMMARY MODAL (from recapv1)
+   PRO — PATIENT SUMMARY MODAL
 ════════════════════════════════════════ */
 .pro-ch-patient-card {
-  padding: 14px 16px;
-  border-bottom: 1px solid #e0e7ef;
+  padding: 20px;
+  border-bottom: 1px solid var(--color-border);
   background: #fff;
   flex-shrink: 0;
 }
-
 .pro-ch-patient-top {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
-
 .pro-ch-upload-box {
   width: 72px;
   height: 72px;
-  border: 1px dashed #b0bec5;
-  border-radius: 4px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  color: #0078B8;
+  font-weight: 500;
+  color: var(--color-primary);
   cursor: pointer;
   flex-shrink: 0;
   gap: 4px;
 }
-
+.pro-ch-upload-box:hover { border-color: var(--color-primary); background: var(--color-primary-50); }
 .pro-ch-patient-info {
   flex: 1;
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
-
 .pro-ch-patient-meta {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-
 .pro-ch-patient-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1a2e2c;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  font-family: var(--font-sans);
   margin-bottom: 2px;
 }
-
 .pro-ch-patient-balance {
-  font-size: 10px;
-  color: #555;
+  font-size: 13px;
+  color: var(--color-muted);
   margin-bottom: 8px;
 }
-
 .pro-ch-patient-balance strong {
-  color: #c0392b;
-  font-weight: normal;
+  color: var(--color-danger);
+  font-weight: 600;
 }
-
 .pro-ch-action-buttons {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: nowrap;
   margin-left: auto;
   align-self: center;
 }
-
 .pro-ch-field-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  row-gap: 12px;
+  row-gap: 4px;
   column-gap: 24px;
 }
-
 .pro-ch-field {
-  padding: 8px 12px 8px 0;
-  border-top: 1px solid #E6E7E8;
+  padding: 10px 12px 10px 0;
+  border-top: 1px solid var(--color-border);
 }
-
 .pro-ch-field-label {
   font-size: 12px;
   font-weight: 500;
-  color: #1a2e2c;
+  color: var(--color-muted);
   margin-bottom: 2px;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: var(--font-sans);
 }
-
 .pro-ch-field-value {
-  font-size: 13px;
-  color: #6b7280;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--color-text);
+  font-family: var(--font-sans);
 }
-
 .pro-ch-field-value a {
-  color: #0078B8;
+  color: var(--color-primary);
+  font-weight: 500;
   text-decoration: none;
 }
-
 .pro-ch-field-value a:hover {
   text-decoration: underline;
 }
-
 .pro-ch-field-inline {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
-
 .pro-ch-ok-badge {
-  font-size: 11px;
-  color: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  background: var(--color-highlight);
+  border-radius: 999px;
+  padding: 1px 8px;
   white-space: nowrap;
 }
-
 .pro-ch-check {
-  color: #78A579;
+  color: var(--color-primary);
 }
-
 .pro-ch-tab-bar {
   display: flex;
-  box-shadow: inset 0 -2px 0 #e0e7ef, 0 4px 6px -2px rgba(0,0,0,0.12);
-  background: #E9F2F8;
+  gap: 4px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fff;
   overflow-x: auto;
   flex-shrink: 0;
 }
-
 .pro-ch-tab {
-  padding: 10px 16px;
-  font-size: 13px;
-  font-family: 'Roboto', Arial, sans-serif;
-  color: #555;
+  padding: 12px 12px 11px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  color: var(--color-muted);
   cursor: pointer;
   white-space: nowrap;
   background: none;
   border: none;
+  box-shadow: inset 0 -2px 0 transparent;
 }
-
+.pro-ch-tab:hover { color: var(--color-text); }
 .pro-ch-tab.active {
-  color: #0078B8;
-  box-shadow: inset 0 -3px 0 #0078B8;
-  font-weight: 500;
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+  font-weight: 600;
 }
-
 .pro-ch-toolbar {
   display: flex;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 12px 20px;
   background: #fff;
   flex-shrink: 0;
 }
-
 .pro-ch-main {
   flex: 1;
-  padding: 16px;
-  font-size: 12px;
-  background: #f8fafc;
+  padding: 20px;
+  font-size: 13px;
+  background: var(--color-surface);
 }
-
 .pro-ch-accordion {
-  border: 1px solid #d0d7de;
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   margin-bottom: 16px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card);
 }
-
 .pro-ch-accordion-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 14px;
-  height: 41px;
-  font-size: 12px;
-  font-weight: 500;
-  font-family: 'Roboto', Arial, sans-serif;
-  color: #1a2e2c;
+  padding: 4px 16px;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  color: var(--color-text);
   background: #fff;
-  border-bottom: 1px solid #d0d7de;
+  border-bottom: 1px solid var(--color-border);
 }
-
 .pro-ch-accordion-header-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-
 .pro-ch-accordion-body {
   padding: 16px;
 }
-
 .pro-ch-placeholder {
   padding: 40px 20px;
   text-align: center;
-  color: #888;
+  color: var(--color-placeholder);
   font-size: 14px;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: var(--font-sans);
 }

@@ -18,8 +18,8 @@ function showToast(message, type) {
     info: "ℹ"
   };
   const toast = document.createElement("div");
-  toast.className = `${colors[type] || colors.info} text-white px-4 py-3 rounded-lg shadow-lg text-sm flex items-center gap-2 toast-enter`;
-  toast.innerHTML = `<span class="font-bold">${icons[type] || icons.info}</span><span>${message}</span>`;
+  toast.className = `${colors[type] || colors.info} text-white pl-3 pr-4 py-3 rounded-xl shadow-pop text-sm font-medium flex items-center gap-2.5 toast-enter`;
+  toast.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold shrink-0">${icons[type] || icons.info}</span><span>${message}</span>`;
   container.appendChild(toast);
   setTimeout(() => {
     toast.classList.remove("toast-enter");
@@ -166,14 +166,14 @@ function buildControllerContent() {
 
   const hasAppt = controllerThreadActive && !!resolveControllerApptId();
 
-  const btnDisabled = "bg-stone-200 text-stone-400 cursor-not-allowed opacity-60 rounded px-3 py-2 text-xs font-medium";
-  const btnLocked  = "bg-stone-100 text-stone-300 cursor-not-allowed rounded px-3 py-2 text-xs font-medium";
+  const btnDisabled = "bg-neutral-100 text-neutral-400 cursor-not-allowed rounded-lg h-8 px-3 text-xs font-semibold";
+  const btnLocked  = "bg-neutral-50 border border-dashed border-neutral-200 text-neutral-300 cursor-not-allowed rounded-lg h-8 px-3 text-xs font-semibold";
 
   const patientBtn = (enabled, activeClass, label, handler) =>
     locked
       ? `<button disabled class="${btnLocked}" title="Open a patient thread to enable actions">${label}</button>`
       : enabled
-        ? `<button onclick="${handler}()" class="bg-white border ${activeClass} rounded px-3 py-2 text-xs font-medium">${label}</button>`
+        ? `<button onclick="${handler}()" class="bg-white border ${activeClass} rounded-lg h-8 px-3 text-xs font-semibold shadow-sm transition-colors">${label}</button>`
         : `<button disabled class="${btnDisabled}" title="Not applicable for current message state">${label}</button>`;
 
   const sysBtn = (handler, activeClass, label, forceEnabled = false, requiresAppt = false) =>
@@ -183,17 +183,19 @@ function buildControllerContent() {
         ? `<button disabled class="${btnDisabled}" title="Resolve delivery failure first">${label}</button>`
         : (requiresAppt && !hasAppt)
           ? `<button disabled class="${btnDisabled}" title="No upcoming appointment">${label}</button>`
-          : `<button onclick="${handler}()" class="bg-white border ${activeClass} rounded px-3 py-2 text-xs font-medium">${label}</button>`;
+          : `<button onclick="${handler}()" class="bg-white border ${activeClass} rounded-lg h-8 px-3 text-xs font-semibold shadow-sm transition-colors">${label}</button>`;
 
   return `
     <div class="flex flex-col h-full">
       <!-- Header -->
-      <div class="flex items-center justify-between px-4 py-3 border-b border-stone-300">
+      <div class="flex items-center justify-between px-4 h-14 border-b border-neutral-200 bg-white shrink-0">
         <div class="flex items-center gap-2">
-          <span class="font-semibold text-sm text-stone-700">Scenario Controller</span>
+          <span class="w-7 h-7 rounded-lg bg-ink text-white flex items-center justify-center"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></span>
+          <span class="font-semibold text-sm text-ink">Scenario Controller</span>
+          <span class="pill pill-neutral">Demo</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="toggleController()" class="p-1.5 rounded hover:bg-stone-200 text-stone-400 hover:text-stone-700" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button onclick="toggleController()" class="btn-icon -mr-1.5" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
 
@@ -203,88 +205,88 @@ function buildControllerContent() {
         <!-- Demo Date (hidden) -->
         <!--
         <div>
-          <label class="text-xs font-medium text-stone-400 uppercase tracking-wider">Demo Date</label>
+          <label class="section-label block mb-2">Demo Date</label>
           <div class="flex items-center gap-2 mt-1">
             <input type="date" id="ctrl-demo-date" value="${AppState.demoDate}"
               onchange="changeControllerDemoDate(this.value)"
-              class="bg-white border border-stone-300 rounded px-3 py-1.5 text-sm text-stone-700 focus:outline-none focus:border-stone-500 flex-1">
+              class="input input-sm flex-1">
           </div>
         </div>
         -->
 
         <!-- Patient display (read-only) -->
         <div>
-          <label class="text-xs font-medium text-stone-500 uppercase tracking-wider">Target Patient</label>
+          <label class="section-label block mb-2">Target Patient</label>
           ${(() => {
             if (locked) {
-              return `<p class="mt-1 text-sm text-stone-400 italic">— Open a thread —</p>`;
+              return `<div class="flex items-center gap-2 text-sm text-neutral-400"><i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>Open a thread to begin</div>`;
             }
             const p = patients.find(pt => pt.id === controllerPatientId);
             const name = p ? `${p.firstName} ${p.lastName}` : "Unknown";
-            return `<p class="mt-1 text-sm text-stone-700 font-medium">${name}</p>`;
+            return `<div class="flex items-center gap-2.5">${UI.avatar(p ? p.firstName : "?", p ? p.lastName : "", "w-8 h-8 text-xs")}<span class="text-sm font-semibold text-ink">${name}</span></div>`;
           })()}
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-stone-200"></div>
+        <div class="border-t border-neutral-200"></div>
 
         <!-- Last Action -->
         <div>
-          <label class="text-xs font-medium text-stone-500 uppercase tracking-wider">Last Action</label>
-          <p class="mt-1 text-sm ${locked ? 'text-stone-400 italic' : 'text-stone-700'}">${locked ? '— Open a thread —' : pa.hint}</p>
+          <label class="section-label block mb-2">Last Action</label>
+          <p class="text-sm ${locked ? 'text-neutral-400' : 'text-neutral-700 px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200'}">${locked ? '—' : pa.hint}</p>
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-stone-200"></div>
+        <div class="border-t border-neutral-200"></div>
 
         <!-- Patient Actions -->
         <div>
-          <label class="text-xs font-medium text-stone-500 uppercase tracking-wider">Patient Actions</label>
+          <label class="section-label block mb-2">Patient Actions</label>
           <div class="grid grid-cols-3 gap-2">
-            ${patientBtn(pa.yes,       "border-green-600 text-green-700 hover:bg-green-50",   "YES",   "ctrlPatientYes")}
-            ${patientBtn(pa.no,        "border-red-500 text-red-600 hover:bg-red-50",          "NO",    "ctrlPatientNo")}
-            ${patientBtn(pa.reschedule,"border-amber-500 text-amber-600 hover:bg-amber-50",    "NEW",   "ctrlPatientNew")}
-            ${patientBtn(pa.stop,      "border-red-500 text-red-600 hover:bg-red-50",          "STOP",  "ctrlPatientStop")}
-            ${patientBtn(pa.start,     "border-green-600 text-green-700 hover:bg-green-50",    "START", "ctrlPatientStart")}
+            ${patientBtn(pa.yes,       "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "YES",   "ctrlPatientYes")}
+            ${patientBtn(pa.no,        "border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300", "NO",    "ctrlPatientNo")}
+            ${patientBtn(pa.reschedule,"border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300", "NEW",   "ctrlPatientNew")}
+            ${patientBtn(pa.stop,      "border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300", "STOP",  "ctrlPatientStop")}
+            ${patientBtn(pa.start,     "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "START", "ctrlPatientStart")}
           </div>
           <div class="mt-2">
             <div class="flex gap-2">
               <input id="ctrl-freetext" type="text" placeholder="Free text reply..."
-                class="flex-1 bg-white border border-stone-300 rounded px-3 py-1.5 text-sm text-stone-700 focus:outline-none focus:border-stone-500${(locked || !pa.freeText) ? ' opacity-50 cursor-not-allowed' : ''}"
+                class="input input-sm flex-1 min-w-0${(locked || !pa.freeText) ? ' opacity-50 cursor-not-allowed bg-neutral-50' : ''}"
                 ${(locked || !pa.freeText) ? 'disabled' : ''}
                 onkeydown="if(event.key==='Enter') ctrlFreeText()">
-              <button onclick="ctrlFreeText()" class="${(!locked && pa.freeText) ? 'bg-white border border-stone-400 text-stone-600 hover:bg-stone-100' : 'bg-stone-200 text-stone-400 cursor-not-allowed opacity-60'} rounded px-3 py-1.5 text-xs font-medium" ${(locked || !pa.freeText) ? 'disabled' : ''}>Send</button>
+              <button onclick="ctrlFreeText()" class="${(!locked && pa.freeText) ? 'btn btn-primary btn-sm' : 'btn btn-sm bg-neutral-100 text-neutral-400 cursor-not-allowed'}" ${(locked || !pa.freeText) ? 'disabled' : ''}>Send</button>
             </div>
           </div>
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-stone-200"></div>
+        <div class="border-t border-neutral-200"></div>
 
         <!-- System Events -->
         <div>
-          <label class="text-xs font-medium text-stone-500 uppercase tracking-wider">System Events</label>
+          <label class="section-label block mb-2">System Events</label>
           <div class="grid grid-cols-2 gap-2 mt-2">
-            ${sysBtn("ctrlSendConfirmation", "border-green-600 text-green-700 hover:bg-green-50", "Send Confirmation", false, true)}
-            ${sysBtn("ctrlSendReminder",     "border-green-600 text-green-700 hover:bg-green-50", "Send Reminder",     false, true)}
-            ${sysBtn("ctrlDeliveryFailure",  "border-red-500 text-red-600 hover:bg-red-50",       "Delivery Failure",  false, true)}
-            ${sysBtn("ctrlResolveFailure",   "border-green-600 text-green-700 hover:bg-green-50", "Resolve Failure",   true,  false)}
+            ${sysBtn("ctrlSendConfirmation", "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Send Confirmation", false, true)}
+            ${sysBtn("ctrlSendReminder",     "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Send Reminder",     false, true)}
+            ${sysBtn("ctrlDeliveryFailure",  "border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300", "Delivery Failure",  false, true)}
+            ${sysBtn("ctrlResolveFailure",   "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Resolve Failure",   true,  false)}
           </div>
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-stone-200"></div>
+        <div class="border-t border-neutral-200"></div>
 
         <!-- Staff Actions -->
         <div>
-          <label class="text-xs font-medium text-stone-500 uppercase tracking-wider">Staff Actions</label>
+          <label class="section-label block mb-2">Staff Actions</label>
           <div class="grid grid-cols-2 gap-2 mt-2">
-            ${sysBtn("ctrlCreateAppt",     "border-green-600 text-green-700 hover:bg-green-50",   "Create Appt",  false, false)}
-            ${sysBtn("ctrlEditAppt",       "border-amber-500 text-amber-600 hover:bg-amber-50",   "Edit Appt",    false, true)}
-            ${sysBtn("ctrlStaffConfirm",   "border-green-600 text-green-700 hover:bg-green-50",   "Confirm Appt", false, true)}
-            ${sysBtn("ctrlStaffCancel",    "border-red-500 text-red-600 hover:bg-red-50",          "Cancel Appt",  false, true)}
-            ${sysBtn("ctrlStaffNoShow",    "border-amber-500 text-amber-600 hover:bg-amber-50",    "No-Show",      false, true)}
-            ${sysBtn("ctrlStaffComplete",  "border-green-600 text-green-700 hover:bg-green-50",    "Complete",     false, true)}
+            ${sysBtn("ctrlCreateAppt",     "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Create Appt",  false, false)}
+            ${sysBtn("ctrlEditAppt",       "border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300", "Edit Appt",    false, true)}
+            ${sysBtn("ctrlStaffConfirm",   "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Confirm Appt", false, true)}
+            ${sysBtn("ctrlStaffCancel",    "border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300", "Cancel Appt",  false, true)}
+            ${sysBtn("ctrlStaffNoShow",    "border-amber-200 text-amber-700 hover:bg-amber-50 hover:border-amber-300", "No-Show",      false, true)}
+            ${sysBtn("ctrlStaffComplete",  "border-primary-200 text-primary-700 hover:bg-primary-50 hover:border-primary-300", "Complete",     false, true)}
           </div>
         </div>
 

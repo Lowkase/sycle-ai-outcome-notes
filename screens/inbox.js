@@ -526,18 +526,7 @@ function renderDrilldown(threadId) {
   const nextAppt = getNextAppointmentForPatient(patient.id);
 
   // Status badge helper
-  function apptBadge(state) {
-    const styles = {
-      Confirmed:       ["pill-success", "check"],
-      Completed:       ["pill-success", "circle-check"],
-      "Not Confirmed": ["pill-warning", "clock"],
-      Reschedule:      ["pill-warning", "calendar-clock"],
-      Cancelled:       ["pill-danger",  "x"],
-      "No-Show":       ["pill-danger",  "user-x"]
-    };
-    const [cls, icon] = styles[state] || ["pill-neutral", "circle-dashed"];
-    return `<span class="pill ${cls}"><i data-lucide="${icon}" class="w-3 h-3"></i>${state}</span>`;
-  }
+  const apptBadge = UI.apptStatus;
 
   // Reset thread search and filters when opening a new thread
   threadSearch = "";
@@ -549,15 +538,6 @@ function renderDrilldown(threadId) {
 
   const chatHtml = buildChatHtml(messages, threadSearch);
 
-  // Consent advisory
-  const smsConsent = patient.consent.sms && !patient.consent.carrierStop;
-  const emailConsent = patient.consent.email;
-  const consentHtml = `
-    <div class="flex gap-3 text-xs">
-      <span class="${smsConsent ? 'text-green-600' : 'text-red-500 font-medium'}">SMS: ${smsConsent ? '✅ Opted In' : '⚠️ Opted Out'}</span>
-      <span class="${emailConsent ? 'text-green-600' : 'text-red-500 font-medium'}">Email: ${emailConsent ? '✅ Opted In' : '⚠️ Opted Out'}</span>
-    </div>
-  `;
 
   return `
     <!-- Center: Chat -->

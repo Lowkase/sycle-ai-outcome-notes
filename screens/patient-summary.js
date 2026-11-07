@@ -32,36 +32,11 @@ function openPatientSummaryModal(patientId) {
   const sortedMsgs = [...messages].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   const fullName = `${patient.firstName} ${patient.lastName}`;
 
-  function apptStateBadge(state) {
-    const map = {
-      Confirmed:   "background:#dcfce7;color:#15803d",
-      "Not Confirmed": "background:#fef3c7;color:#92400e",
-      Cancelled:   "background:#fee2e2;color:#b91c1c",
-      Reschedule:  "background:#f3e8ff;color:#7e22ce",
-      Completed:   "background:#f1f5f9;color:#475569",
-      "No-Show":   "background:#fee2e2;color:#b91c1c"
-    };
-    const s = map[state] || "background:#f1f5f9;color:#475569";
-    return `<span style="font-size:11px;padding:2px 8px;border-radius:9999px;font-family:'Roboto',Arial,sans-serif;${s}">${state}</span>`;
-  }
-
-  function dirBadge(dir) {
-    return dir === "outbound"
-      ? '<span style="color:#0078B8;font-weight:700;font-size:11px;">↑ Out</span>'
-      : '<span style="color:#555;font-weight:700;font-size:11px;">↓ In</span>';
-  }
-  function chBadge(ch) {
-    return ch === "email"
-      ? '<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#ede9fe;color:#6d28d9;">Email</span>'
-      : '<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#e0f2fe;color:#0369a1;">SMS</span>';
-  }
-  function statusBadge(s) {
-    const map = { delivered: "background:#dcfce7;color:#15803d", failed: "background:#fee2e2;color:#b91c1c", pending: "background:#fef3c7;color:#92400e" };
-    return `<span style="font-size:11px;padding:2px 6px;border-radius:3px;${map[s] || 'background:#f1f5f9;color:#475569'}">${s}</span>`;
-  }
-  function eventBadge(evt) {
-    return `<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#e6f2f9;color:#005f93;">${evt.replace(/_/g, ' ')}</span>`;
-  }
+  const apptStateBadge = UI.apptStatus;
+  const dirBadge = UI.direction;
+  const chBadge = UI.channel;
+  const statusBadge = UI.delivery;
+  const eventBadge = UI.event;
 
   function consentRow(label, key, value) {
     const locked = key === "sms" && patient.consent.carrierStop;
@@ -69,7 +44,7 @@ function openPatientSummaryModal(patientId) {
     const offCls = (!value)           ? "psm2-toggle-btn psm2-toggle-btn--off-active" : "psm2-toggle-btn psm2-toggle-btn--inactive";
     return `
       <div class="psm2-consent-row">
-        <span class="psm2-consent-label">${label}${locked ? ' <span style="color:#dc2626;font-size:11px;">⚠ Carrier STOP</span>' : ''}</span>
+        <span class="psm2-consent-label">${label}${locked ? ' <span class="pill pill-danger ml-2"><i data-lucide="lock" class="w-3 h-3"></i>Carrier STOP</span>' : ''}</span>
         <div class="psm2-toggle-group">
           <button class="${onCls}" onclick="togglePatientConsent('${patient.id}','${key}',true)">On</button>
           <button class="${offCls}" onclick="togglePatientConsent('${patient.id}','${key}',false)">Off</button>
@@ -91,10 +66,10 @@ function openPatientSummaryModal(patientId) {
         <span class="asm-app-bar-title">Patient Summary</span>
         <div class="asm-app-bar-right">
           <button class="asm-app-bar-btn">
-            <span class="asm-help-badge">?</span> Help
+            <i data-lucide="circle-help" class="w-4 h-4 text-neutral-500"></i> Help
           </button>
           <button class="asm-close-btn" onclick="closePatientSummaryModal()">
-            <i data-lucide="x" style="width:20px;height:20px;"></i>
+            <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
@@ -106,7 +81,7 @@ function openPatientSummaryModal(patientId) {
       <div class="pro-ch-patient-card">
         <div class="pro-ch-patient-top">
           <div class="pro-ch-upload-box" onclick="return false;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0078B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <i data-lucide="camera" class="w-5 h-5"></i>
             Upload
           </div>
           <div class="pro-ch-patient-info">
@@ -135,7 +110,7 @@ function openPatientSummaryModal(patientId) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 Forms
               </button>
-              <button class="pro-btn pro-btn--icon" onclick="return false;" style="border:none;background:transparent;color:#0078B8;padding:0 10px;font-size:22px;">&#8942;</button>
+              <button class="btn-icon" onclick="return false;" title="More"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
             </div>
           </div>
         </div>
@@ -156,7 +131,7 @@ function openPatientSummaryModal(patientId) {
                 <div class="pro-ch-field-label">Address</div>
                 <div class="pro-ch-field-value">Not specified</div>
               </div>
-              <span class="pro-ch-ok-badge">OK to mail <span class="pro-ch-check">✓</span></span>
+              <span class="pro-ch-ok-badge"><i data-lucide="check" class="w-3 h-3"></i>OK to mail</span>
             </div>
           </div>
           <div class="pro-ch-field">
@@ -177,7 +152,7 @@ function openPatientSummaryModal(patientId) {
                 <div class="pro-ch-field-label">Email</div>
                 <div class="pro-ch-field-value"><a href="mailto:${patient.email}" onclick="return false;">${patient.email}</a></div>
               </div>
-              <span class="pro-ch-ok-badge">OK to email <span class="pro-ch-check">✓</span></span>
+              <span class="pro-ch-ok-badge"><i data-lucide="check" class="w-3 h-3"></i>OK to email</span>
             </div>
           </div>
           <div class="pro-ch-field">
@@ -194,7 +169,7 @@ function openPatientSummaryModal(patientId) {
                 <div class="pro-ch-field-label">Phone (Cell)</div>
                 <div class="pro-ch-field-value">${patient.phone}</div>
               </div>
-              ${patient.consent.sms ? '<span class="pro-ch-ok-badge">OK to call, text <span class="pro-ch-check">✓</span></span>' : ''}
+              ${patient.consent.sms ? '<span class="pro-ch-ok-badge"><i data-lucide="check" class="w-3 h-3"></i>OK to call, text</span>' : ''}
             </div>
           </div>
           <div class="pro-ch-field">
@@ -273,36 +248,11 @@ function switchPatientSummaryTab(tabName, patientId) {
   const allAppts = getAppointmentsForPatient(patient.id);
   const sortedMsgs = [...messages].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   
-  function apptStateBadge(state) {
-    const map = {
-      Confirmed:   "background:#dcfce7;color:#15803d",
-      "Not Confirmed": "background:#fef3c7;color:#92400e",
-      Cancelled:   "background:#fee2e2;color:#b91c1c",
-      Reschedule:  "background:#f3e8ff;color:#7e22ce",
-      Completed:   "background:#f1f5f9;color:#475569",
-      "No-Show":   "background:#fee2e2;color:#b91c1c"
-    };
-    const s = map[state] || "background:#f1f5f9;color:#475569";
-    return `<span style="font-size:11px;padding:2px 8px;border-radius:9999px;font-family:'Roboto',Arial,sans-serif;${s}">${state}</span>`;
-  }
-
-  function dirBadge(dir) {
-    return dir === "outbound"
-      ? '<span style="color:#0078B8;font-weight:700;font-size:11px;">↑ Out</span>'
-      : '<span style="color:#555;font-weight:700;font-size:11px;">↓ In</span>';
-  }
-  function chBadge(ch) {
-    return ch === "email"
-      ? '<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#ede9fe;color:#6d28d9;">Email</span>'
-      : '<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#e0f2fe;color:#0369a1;">SMS</span>';
-  }
-  function statusBadge(s) {
-    const map = { delivered: "background:#dcfce7;color:#15803d", failed: "background:#fee2e2;color:#b91c1c", pending: "background:#fef3c7;color:#92400e" };
-    return `<span style="font-size:11px;padding:2px 6px;border-radius:3px;${map[s] || 'background:#f1f5f9;color:#475569'}">${s}</span>`;
-  }
-  function eventBadge(evt) {
-    return `<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:#e6f2f9;color:#005f93;">${evt.replace(/_/g, ' ')}</span>`;
-  }
+  const apptStateBadge = UI.apptStatus;
+  const dirBadge = UI.direction;
+  const chBadge = UI.channel;
+  const statusBadge = UI.delivery;
+  const eventBadge = UI.event;
 
   function consentRow(label, key, value) {
     const locked = key === "sms" && patient.consent.carrierStop;
@@ -310,7 +260,7 @@ function switchPatientSummaryTab(tabName, patientId) {
     const offCls = (!value)           ? "psm2-toggle-btn psm2-toggle-btn--off-active" : "psm2-toggle-btn psm2-toggle-btn--inactive";
     return `
       <div class="psm2-consent-row">
-        <span class="psm2-consent-label">${label}${locked ? ' <span style="color:#dc2626;font-size:11px;">⚠ Carrier STOP</span>' : ''}</span>
+        <span class="psm2-consent-label">${label}${locked ? ' <span class="pill pill-danger ml-2"><i data-lucide="lock" class="w-3 h-3"></i>Carrier STOP</span>' : ''}</span>
         <div class="psm2-toggle-group">
           <button class="${onCls}" onclick="togglePatientConsent('${patient.id}','${key}',true)">On</button>
           <button class="${offCls}" onclick="togglePatientConsent('${patient.id}','${key}',false)">Off</button>
@@ -332,13 +282,13 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
         <div class="pro-ch-accordion">
           <div class="pro-ch-accordion-header">
             <div class="pro-ch-accordion-header-left">
-              <span>&#8744;</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400"></i>
               <span>Patient notes</span>
             </div>
-            <button class="pro-btn pro-btn--ghost pro-btn--icon" onclick="return false;" style="font-size:18px;padding:0 6px;">+</button>
+            <button class="btn btn-tertiary btn-sm" onclick="return false;"><i data-lucide="plus" class="w-4 h-4"></i>Add note</button>
           </div>
           <div class="pro-ch-accordion-body">
-            <p style="color:#888;font-size:12px;text-align:center;padding:20px;">No notes on file.</p>
+            <p class="text-sm text-neutral-400 text-center py-5">No notes on file.</p>
           </div>
         </div>
 
@@ -346,19 +296,18 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
         <div class="pro-ch-accordion">
           <div class="pro-ch-accordion-header">
             <div class="pro-ch-accordion-header-left">
-              <span>&#8744;</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400"></i>
               <span>Appointments</span>
             </div>
           </div>
           <div class="pro-ch-accordion-body">
             ${allAppts.length === 0
-              ? '<p style="color:#888;font-size:12px;text-align:center;padding:20px;">No appointments on record.</p>'
+              ? '<p class="text-sm text-neutral-400 text-center py-5">No appointments on record.</p>'
               : allAppts.map(a => `
                 <div class="psm2-appt-row">
-                  <div>
-                    <span style="font-size:13px;font-weight:400;color:#005f93;">${a.type}</span>
-                    <span style="font-size:12px;color:#888;margin-left:8px;font-weight:100;">${formatDate(a.date)} ${formatTime(a.time)}</span>
-                    <span style="font-size:12px;color:#888;margin-left:6px;font-weight:100;">&middot; ${a.provider}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-ink">${a.type}</div>
+                    <div class="text-xs text-neutral-500 mt-0.5">${formatDate(a.date)} · ${formatTime(a.time)} · ${a.provider}</div>
                   </div>
                   ${apptStateBadge(a.state)}
                 </div>
@@ -370,10 +319,10 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
         <div class="pro-ch-accordion">
           <div class="pro-ch-accordion-header">
             <div class="pro-ch-accordion-header-left">
-              <span>&#8744;</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400"></i>
               <span>Communication History</span>
             </div>
-            <span style="font-size:12px;color:#888;">${sortedMsgs.length} messages</span>
+            <span class="pill pill-neutral">${sortedMsgs.length} messages</span>
           </div>
           <div class="pro-ch-accordion-body" style="padding:0;overflow-x:auto;">
             <table class="psm2-table">
@@ -398,7 +347,7 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
                     <td>${statusBadge(m.status)}</td>
                   </tr>
                 `).join("")}
-                ${sortedMsgs.length === 0 ? '<tr><td colspan="6" style="text-align:center;padding:20px;color:#999;font-style:italic;">No messages yet.</td></tr>' : ''}
+                ${sortedMsgs.length === 0 ? '<tr><td colspan="6" class="text-center py-5 text-neutral-400">No messages yet.</td></tr>' : ''}
               </tbody>
             </table>
           </div>
@@ -408,16 +357,16 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
         <div class="pro-ch-accordion">
           <div class="pro-ch-accordion-header">
             <div class="pro-ch-accordion-header-left">
-              <span>&#8744;</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400"></i>
               <span>Consent Status</span>
             </div>
           </div>
-          <div class="pro-ch-accordion-body" style="padding:4px 20px 8px;">
+          <div class="pro-ch-accordion-body" style="padding:4px 16px 8px;">
             ${consentRow("SMS", "sms", patient.consent.sms)}
             ${consentRow("Email", "email", patient.consent.email)}
             ${consentRow("Appointment Reminders", "appointment", patient.consent.appointment)}
             ${consentRow("Marketing", "marketing", patient.consent.marketing)}
-            ${patient.consent.carrierStop ? '<div style="margin-top:10px;padding:8px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:4px;font-size:12px;color:#b91c1c;font-weight:400;font-family:\'Roboto\',Arial,sans-serif;">⚠ Carrier STOP active — SMS consent is locked until patient texts START.</div>' : ''}
+            ${patient.consent.carrierStop ? '<div class="mt-3 mb-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 border border-red-100 text-xs font-medium text-red-700"><i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>Carrier STOP active — SMS consent is locked until patient texts START.</div>' : ''}
           </div>
         </div>
       </div>
@@ -435,10 +384,13 @@ function renderPatientSummaryTabContent(patient, allAppts, sortedMsgs, apptState
     };
     container.innerHTML = `
       <div class="pro-ch-placeholder">
-        ${tabTitles[currentPatientSummaryTab] || 'Content'} coming soon
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-primary-100 flex items-center justify-center"><i data-lucide="layout-panel-top" class="w-6 h-6 text-primary-600"></i></div>
+        <div class="text-sm font-semibold text-ink">${tabTitles[currentPatientSummaryTab] || 'Content'}</div>
+        <div class="text-sm text-neutral-500 mt-1">Coming soon</div>
       </div>
     `;
   }
+  if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
 // ─── Consent toggle helper ──────────────────────────────────────────────────────

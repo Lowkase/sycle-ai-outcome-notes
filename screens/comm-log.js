@@ -2,6 +2,8 @@
 
 // ─── Comm Log State ─────────────────────────────────────────────────────────────
 
+let clFiltersOpen = false; // filter panel collapsed by default
+
 let clFilters = {
   dateFrom: "",
   dateTo: "",
@@ -87,124 +89,126 @@ router.registerScreen("comm-log", function (container, params) {
   // Column header helper
   function colHeader(col, label) {
     const isSorted = clSortCol === col;
-    const arrow = isSorted ? (clSortAsc ? ' ↑' : ' ↓') : '';
-    return `<th class="px-3 py-2 cursor-pointer hover:text-neutral-700 select-none" onclick="clSort('${col}')">${label}${arrow}</th>`;
+    const arrow = isSorted
+      ? `<i data-lucide="${clSortAsc ? 'arrow-up' : 'arrow-down'}" class="w-3 h-3 text-primary-600"></i>`
+      : '<i data-lucide="chevrons-up-down" class="w-3 h-3 opacity-0 group-hover:opacity-60"></i>';
+    return `<th class="group px-4 py-2.5 font-medium cursor-pointer hover:text-ink select-none ${isSorted ? 'text-ink' : ''}" onclick="clSort('${col}')"><span class="inline-flex items-center gap-1">${label}${arrow}</span></th>`;
   }
 
   // Badge helpers
-  function chBadge(ch) {
-    return ch === "email"
-      ? '<span class="text-xs px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Email</span>'
-      : '<span class="text-xs px-1.5 py-0.5 rounded bg-primary-100 text-primary-700">SMS</span>';
-  }
-  function dirBadge(dir) {
-    return dir === "outbound"
-      ? '<span class="text-primary-600 text-xs font-medium">↑ Out</span>'
-      : '<span class="text-neutral-600 text-xs font-medium">↓ In</span>';
-  }
-  function statusBadge(status) {
-    const map = { delivered: "bg-green-100 text-green-700", failed: "bg-red-100 text-red-700", pending: "bg-amber-100 text-amber-700" };
-    return `<span class="text-xs px-1.5 py-0.5 rounded ${map[status] || 'bg-neutral-100 text-neutral-600'}">${status}</span>`;
-  }
-  function eventBadge(evt) {
-    return `<span class="text-xs px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600">${evt.replace(/_/g, ' ')}</span>`;
-  }
+  const chBadge = UI.channel;
+  const dirBadge = UI.direction;
+  const statusBadge = UI.delivery;
+  const eventBadge = UI.event;
 
   // Event options
   const allEvents = [...new Set(AppState.messages.map(m => m.messageEvent))].sort();
 
   // Sync pending filters to match active filters on each render
   clPendingFilters = { ...clFilters };
+  const activeFilterCount = Object.values(clFilters).filter(Boolean).length;
 
   container.innerHTML = `
     <div class="max-w-full">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-end justify-between mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-neutral-900">Communication Log</h1>
-          <p class="text-sm text-neutral-500 mt-0.5">Patient messaging activity log</p>
+          <h1>Communication Log</h1>
+          <p class="text-sm text-neutral-500 mt-1">Patient messaging activity log</p>
         </div>
-        <button onclick="clExport()" class="bg-white border border-neutral-200 rounded px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+        <button onclick="clExport()" class="btn btn-secondary">
+          <i data-lucide="download" class="w-4 h-4 text-neutral-500"></i> Export CSV
         </button>
       </div>
 
-      <!-- Filters -->
-      <div class="bg-white border border-neutral-200 rounded-lg p-4 mb-4">
+      <!-- Filters (collapsible) -->
+      <div class="card mb-4">
+        <div class="flex items-center gap-2 px-4 h-12">
+          <button onclick="clToggleFilters()" aria-expanded="${clFiltersOpen}" aria-controls="cl-filter-body"
+            class="flex items-center gap-2 flex-1 h-full text-left text-sm font-semibold text-ink">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-neutral-500"></i>
+            Filters
+            ${activeFilterCount ? `<span class="pill pill-success">${activeFilterCount} active</span>` : ''}
+            <i id="cl-filter-chevron" data-lucide="chevron-down" class="w-4 h-4 ml-auto text-neutral-400 transition-transform ${clFiltersOpen ? 'rotate-180' : ''}"></i>
+          </button>
+          ${activeFilterCount ? '<button onclick="clClearFilters()" class="btn btn-tertiary btn-sm">Clear</button>' : ''}
+        </div>
+        <div id="cl-filter-body" class="${clFiltersOpen ? '' : 'hidden'} px-4 pb-4 pt-3 border-t border-neutral-200">
         <!-- Row 1: Date From, Date To, Patient -->
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Date From</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Date From</label>
             <input type="date" value="${clPendingFilters.dateFrom}" onchange="clPendingFilters.dateFrom = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
           </div>
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Date To</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Date To</label>
             <input type="date" value="${clPendingFilters.dateTo}" onchange="clPendingFilters.dateTo = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
           </div>
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Patient</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Patient</label>
             <input type="text" placeholder="Name..." value="${clPendingFilters.patient}"
               oninput="clPendingFilters.patient = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
           </div>
         </div>
         <!-- Row 2: Channel, Direction, Status, Event Type -->
         <div class="grid grid-cols-4 gap-3 mt-3">
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Channel</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Channel</label>
             <select onchange="clPendingFilters.channel = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
               <option value="">All</option>
               <option value="sms" ${clPendingFilters.channel === 'sms' ? 'selected' : ''}>SMS</option>
               <option value="email" ${clPendingFilters.channel === 'email' ? 'selected' : ''}>Email</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Direction</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Direction</label>
             <select onchange="clPendingFilters.direction = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
               <option value="">All</option>
               <option value="outbound" ${clPendingFilters.direction === 'outbound' ? 'selected' : ''}>Outbound</option>
               <option value="inbound" ${clPendingFilters.direction === 'inbound' ? 'selected' : ''}>Inbound</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Status</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Status</label>
             <select onchange="clPendingFilters.status = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
               <option value="">All</option>
               <option value="delivered" ${clPendingFilters.status === 'delivered' ? 'selected' : ''}>Delivered</option>
               <option value="failed" ${clPendingFilters.status === 'failed' ? 'selected' : ''}>Failed</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-neutral-500 mb-1">Event Type</label>
+            <label class="block text-xs font-medium text-neutral-600 mb-1.5">Event Type</label>
             <select onchange="clPendingFilters.event = this.value;"
-              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
+              class="input">
               <option value="">All Events</option>
               ${allEvents.map(e => `<option value="${e}" ${clPendingFilters.event === e ? 'selected' : ''}>${e.replace(/_/g, ' ')}</option>`).join("")}
             </select>
           </div>
         </div>
         <!-- Row 3: Clear + Search -->
-        <div class="mt-3 flex items-center justify-end gap-3">
-          <button onclick="clClearFilters()" class="text-xs text-primary-700 hover:underline">Clear</button>
-          <button onclick="clApplySearch()" class="bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium rounded px-4 py-1.5">Search</button>
+        <div class="mt-4 pt-4 border-t border-neutral-200 flex items-center justify-end gap-2">
+          <button onclick="clClearFilters()" class="btn btn-tertiary">Clear</button>
+          <button onclick="clApplySearch()" class="btn btn-primary"><i data-lucide="search" class="w-4 h-4"></i>Search</button>
+        </div>
         </div>
       </div>
 
       <!-- Row count -->
       <div class="flex items-center justify-between mb-2">
-        <p class="text-sm text-neutral-500">${totalRows} message${totalRows !== 1 ? 's' : ''}${clFilters.patient || clFilters.channel || clFilters.direction || clFilters.status || clFilters.event || clFilters.dateFrom || clFilters.dateTo ? ' <span class="text-xs text-primary-600">(filtered)</span>' : ''}</p>
+        <p class="text-sm font-medium text-neutral-600">${totalRows} message${totalRows !== 1 ? 's' : ''}${clFilters.patient || clFilters.channel || clFilters.direction || clFilters.status || clFilters.event || clFilters.dateFrom || clFilters.dateTo ? ' <span class="pill pill-success ml-1">Filtered</span>' : ''}</p>
       </div>
 
       <!-- Table -->
-      <div class="bg-white border border-neutral-200 rounded-lg overflow-hidden">
+      <div class="card overflow-hidden">
         <div class="overflow-auto">
-          <table class="w-full text-xs">
-            <thead class="bg-neutral-50">
-              <tr class="text-left text-neutral-500 uppercase tracking-wider">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs text-neutral-500 border-b border-neutral-200">
                 ${colHeader("timestamp", "Timestamp")}
                 ${colHeader("patient", "Patient")}
                 ${colHeader("direction", "Direction")}
@@ -214,34 +218,34 @@ router.registerScreen("comm-log", function (container, params) {
                 ${colHeader("staff", "Staff")}
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-50">
+            <tbody class="divide-y divide-neutral-100">
               ${pageRows.map(r => `
                 <tr class="hover:bg-neutral-50">
-                  <td class="px-3 py-2 text-neutral-500 whitespace-nowrap">${formatTimestamp(r.timestamp)}</td>
-                  <td class="px-3 py-2">
-                    ${r.patient ? `<a href="#patient/${r.patient.id}" class="text-primary-700 hover:underline font-medium">${r.patientName}</a>` : r.patientName}
+                  <td class="px-4 py-3 text-neutral-500 whitespace-nowrap tabular-nums">${formatTimestamp(r.timestamp)}</td>
+                  <td class="px-4 py-3">
+                    ${r.patient ? `<a href="#patient/${r.patient.id}" class="text-primary-600 hover:text-primary-700 hover:underline font-medium">${r.patientName}</a>` : r.patientName}
                   </td>
-                  <td class="px-3 py-2">${dirBadge(r.direction)}</td>
-                  <td class="px-3 py-2">${chBadge(r.channel)}</td>
-                  <td class="px-3 py-2">${eventBadge(r.messageEvent)}</td>
-                  <td class="px-3 py-2">${statusBadge(r.status)}</td>
-                  <td class="px-3 py-2 text-neutral-500">${r.staffMember || '—'}</td>
+                  <td class="px-4 py-3">${dirBadge(r.direction)}</td>
+                  <td class="px-4 py-3">${chBadge(r.channel)}</td>
+                  <td class="px-4 py-3">${eventBadge(r.messageEvent)}</td>
+                  <td class="px-4 py-3">${statusBadge(r.status)}</td>
+                  <td class="px-4 py-3 text-neutral-500">${r.staffMember || '—'}</td>
                 </tr>
               `).join("")}
-              ${pageRows.length === 0 ? '<tr><td colspan="7" class="px-3 py-8 text-center text-neutral-400">No messages match the current filters.</td></tr>' : ''}
+              ${pageRows.length === 0 ? '<tr><td colspan="7" class="px-4 py-10 text-center text-neutral-400">No messages match the current filters.</td></tr>' : ''}
             </tbody>
           </table>
         </div>
 
         <!-- Pagination -->
-        <div class="flex items-center justify-between px-4 py-3 border-t border-neutral-200 bg-neutral-50">
+        <div class="flex items-center justify-between px-4 py-3 border-t border-neutral-200">
           <span class="text-xs text-neutral-500">Showing ${startIdx + 1}–${Math.min(startIdx + CL_PER_PAGE, totalRows)} of ${totalRows}</span>
           <div class="flex gap-1">
             <button onclick="clPage = Math.max(1, clPage - 1); router.rerenderCurrentScreen();"
-              class="px-2.5 py-1 rounded text-xs ${clPage === 1 ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-200'}">← Prev</button>
+              class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg text-xs font-medium ${clPage === 1 ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-100'}"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>Prev</button>
             ${clPaginationButtons(totalPages)}
             <button onclick="clPage = Math.min(${totalPages}, clPage + 1); router.rerenderCurrentScreen();"
-              class="px-2.5 py-1 rounded text-xs ${clPage === totalPages ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-200'}">Next →</button>
+              class="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg text-xs font-medium ${clPage === totalPages ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-100'}">Next<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
           </div>
         </div>
       </div>
@@ -260,6 +264,13 @@ function clSort(col) {
     clSortAsc = true;
   }
   router.rerenderCurrentScreen();
+}
+
+function clToggleFilters() {
+  clFiltersOpen = !clFiltersOpen;
+  document.getElementById("cl-filter-body")?.classList.toggle("hidden", !clFiltersOpen);
+  document.getElementById("cl-filter-chevron")?.classList.toggle("rotate-180", clFiltersOpen);
+  document.querySelector('[aria-controls="cl-filter-body"]')?.setAttribute("aria-expanded", String(clFiltersOpen));
 }
 
 function clApplySearch() {
@@ -283,7 +294,7 @@ function clPaginationButtons(totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1)
       .map(p => `<button onclick="clPage=${p}; router.rerenderCurrentScreen();"
-        class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-200'}">${p}</button>`)
+        class="h-8 min-w-[2rem] px-2 rounded-lg text-xs font-semibold ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-100'}">${p}</button>`)
       .join("");
   }
   // Simplified: show first, current-1, current, current+1, last
@@ -294,7 +305,7 @@ function clPaginationButtons(totalPages) {
   sorted.forEach(p => {
     if (p - prev > 1) html += '<span class="text-xs text-neutral-400 px-1">…</span>';
     html += `<button onclick="clPage=${p}; router.rerenderCurrentScreen();"
-      class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-200'}">${p}</button>`;
+      class="h-8 min-w-[2rem] px-2 rounded-lg text-xs font-semibold ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-100'}">${p}</button>`;
     prev = p;
   });
   return html;
