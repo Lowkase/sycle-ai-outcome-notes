@@ -8,7 +8,7 @@ router.registerScreen("patient", function (container, params) {
     history.replaceState(null, "", location.href.replace(/#.*/, "") + "#dashboard");
     router.navigateTo("dashboard");
   } else {
-    container.innerHTML = '<div class="p-6 text-slate-400">Patient not found.</div>';
+    container.innerHTML = '<div class="p-6 text-neutral-400">Patient not found.</div>';
   }
 });
 

@@ -61,13 +61,13 @@ function renderMessageEvents() {
   });
 
   return `
-    <h1 class="text-2xl font-bold text-slate-900">Message Events</h1>
-    <p class="text-sm text-slate-500 mt-1">Configure which automated messages are sent to patients, edit their content, and set delivery timing for each event type.</p>
+    <h1 class="text-2xl font-bold text-neutral-900">Message Events</h1>
+    <p class="text-sm text-neutral-500 mt-1">Configure which automated messages are sent to patients, edit their content, and set delivery timing for each event type.</p>
 
-    <div class="mt-6 bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="mt-6 bg-white border border-neutral-200 rounded-lg overflow-hidden">
       <table class="w-full">
         <thead>
-          <tr class="bg-slate-50 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+          <tr class="bg-neutral-50 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">
             <th class="px-4 py-3">Event Name</th>
             <th class="px-4 py-3">Category</th>
             <th class="px-4 py-3">Channels</th>
@@ -75,26 +75,26 @@ function renderMessageEvents() {
             <th class="px-4 py-3"></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-neutral-100">
           ${filtered.map(([key, meta]) => {
             const evt = toggles[key] || { enabled: false, channels: [] };
             const enabled = evt.enabled;
             const channels = evt.channels || [];
             return `
-              <tr class="hover:bg-slate-50">
-                <td class="px-4 py-3 text-sm font-medium text-slate-900">${meta.name}</td>
-                <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${meta.category}</span></td>
+              <tr class="hover:bg-neutral-50">
+                <td class="px-4 py-3 text-sm font-medium text-neutral-900">${meta.name}</td>
+                <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">${meta.category}</span></td>
                 <td class="px-4 py-3">
                   <div class="flex gap-1">
-                    ${channels.includes('sms') ? '<span class="text-xs px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-medium">SMS</span>' : ''}
+                    ${channels.includes('sms') ? '<span class="text-xs px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 font-medium">SMS</span>' : ''}
                     ${channels.includes('email') ? '<span class="text-xs px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 font-medium">Email</span>' : ''}
                   </div>
                 </td>
                 <td class="px-4 py-3">
-                  <span class="text-xs px-2 py-0.5 rounded-full ${enabled ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}">${enabled ? 'Enabled' : 'Disabled'}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full ${enabled ? 'bg-green-100 text-green-700' : 'bg-neutral-100 text-neutral-500'}">${enabled ? 'Enabled' : 'Disabled'}</span>
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <button onclick="openEventDrawer('${key}')" class="text-xs text-sky-700 hover:underline font-medium">Edit</button>
+                  <button onclick="openEventDrawer('${key}')" class="text-xs text-primary-700 hover:underline font-medium">Edit</button>
                 </td>
               </tr>
             `;
@@ -116,7 +116,7 @@ function toggleEventSetting(eventKey) {
 const EMAIL_ACTIONS = {
   confirm:    { label: "Confirm Appointment", color: "bg-green-600 hover:bg-green-700 text-white" },
   cancel:     { label: "Cancel",              color: "bg-red-500 hover:bg-red-600 text-white" },
-  reschedule: { label: "Reschedule",          color: "bg-sky-600 hover:bg-sky-700 text-white" }
+  reschedule: { label: "Reschedule",          color: "bg-primary-600 hover:bg-primary-700 text-white" }
 };
 
 const MERGE_FIELDS = [
@@ -153,7 +153,7 @@ function openEventDrawer(eventKey) {
 
   const drawer = document.createElement("div");
   drawer.id = "event-drawer";
-  drawer.className = "fixed top-12 right-0 bottom-0 w-[786px] bg-white border-l border-slate-200 z-[160] flex flex-col shadow-xl";
+  drawer.className = "fixed top-12 right-0 bottom-0 w-[786px] bg-white border-l border-neutral-200 z-[160] flex flex-col shadow-xl";
   drawer.innerHTML = buildDrawerHTML(eventKey, meta, evt, cadence, hasCadence);
 
   document.body.appendChild(backdrop);
@@ -170,12 +170,12 @@ function buildDrawerHTML(eventKey, meta, evt, cadence, hasCadence) {
   const channels = evt.channels || [];
 
   return `
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 shrink-0">
       <div>
-        <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Message Event</p>
-        <h2 class="text-lg font-semibold text-slate-900 mt-0.5">${meta.name}</h2>
+        <p class="text-xs text-neutral-400 uppercase tracking-wider font-medium">Message Event</p>
+        <h2 class="text-lg font-semibold text-neutral-900 mt-0.5">${meta.name}</h2>
       </div>
-      <button onclick="closeEventDrawer()" class="text-slate-400 hover:text-slate-600 p-1 rounded hover:bg-slate-100">
+      <button onclick="closeEventDrawer()" class="text-neutral-400 hover:text-neutral-600 p-1 rounded hover:bg-neutral-100">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
@@ -183,55 +183,55 @@ function buildDrawerHTML(eventKey, meta, evt, cadence, hasCadence) {
     <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
 
       <!-- Enable / Disable -->
-      <div class="flex items-center justify-between py-3 border-b border-slate-100">
+      <div class="flex items-center justify-between py-3 border-b border-neutral-100">
         <div>
-          <p class="text-sm font-medium text-slate-800">Event Enabled</p>
-          <p class="text-xs text-slate-400 mt-0.5">Allow this event type to send automated messages</p>
+          <p class="text-sm font-medium text-neutral-800">Event Enabled</p>
+          <p class="text-xs text-neutral-400 mt-0.5">Allow this event type to send automated messages</p>
         </div>
         <button onclick="drawerToggleEnabled('${eventKey}')"
           id="drawer-toggle-btn"
-          class="relative w-11 h-6 rounded-full transition-colors ${enabled ? 'bg-sky-600' : 'bg-slate-300'}">
+          class="relative w-11 h-6 rounded-full transition-colors ${enabled ? 'bg-primary-600' : 'bg-neutral-300'}">
           <span class="absolute top-1 ${enabled ? 'right-1' : 'left-1'} w-4 h-4 bg-white rounded-full shadow transition-all"></span>
         </button>
       </div>
 
       <!-- Active Channels -->
       <div>
-        <p class="text-sm font-medium text-slate-800 mb-2">Active Channels</p>
+        <p class="text-sm font-medium text-neutral-800 mb-2">Active Channels</p>
         <div class="flex gap-4">
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="ch-sms" ${channels.includes('sms') ? 'checked' : ''}
               oninput="onChannelChange('${eventKey}')"
-              class="w-4 h-4 rounded border-slate-300 text-sky-600 cursor-pointer">
-            <span class="text-sm text-slate-700">SMS</span>
+              class="w-4 h-4 rounded border-neutral-300 text-primary-600 cursor-pointer">
+            <span class="text-sm text-neutral-700">SMS</span>
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="ch-email" ${channels.includes('email') ? 'checked' : ''}
               oninput="onChannelChange('${eventKey}')"
-              class="w-4 h-4 rounded border-slate-300 text-sky-600 cursor-pointer">
-            <span class="text-sm text-slate-700">Email</span>
+              class="w-4 h-4 rounded border-neutral-300 text-primary-600 cursor-pointer">
+            <span class="text-sm text-neutral-700">Email</span>
           </label>
         </div>
       </div>
 
       <!-- Template Editor -->
       <div id="drawer-template-section">
-        <p class="text-sm font-medium text-slate-800 mb-2">Message Template</p>
+        <p class="text-sm font-medium text-neutral-800 mb-2">Message Template</p>
         ${buildTemplateSectionHTML(eventKey, channels)}
       </div>
 
       ${hasCadence ? `
       <!-- Cadence -->
-      <div id="drawer-cadence-section" class="border-t border-slate-100 pt-5">
+      <div id="drawer-cadence-section" class="border-t border-neutral-100 pt-5">
         ${buildCadenceSectionHTML(eventKey, cadence)}
       </div>
       ` : ''}
 
     </div>
 
-    <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 shrink-0">
-      <button onclick="closeEventDrawer()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
-      <button onclick="saveEventDrawer('${eventKey}')" class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700">Save Changes</button>
+    <div class="px-6 py-4 border-t border-neutral-200 flex justify-end gap-2 shrink-0">
+      <button onclick="closeEventDrawer()" class="px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 rounded">Cancel</button>
+      <button onclick="saveEventDrawer('${eventKey}')" class="px-4 py-2 text-sm bg-primary-600 text-white rounded font-medium hover:bg-primary-700">Save Changes</button>
     </div>
   `;
 }
@@ -241,10 +241,10 @@ function buildTemplateSectionHTML(eventKey, channels) {
   const hasEmail = channels.includes("email");
 
   if (!hasSms && !hasEmail) {
-    return `<div class="flex flex-col items-center justify-center py-8 text-center border border-dashed border-slate-200 rounded">
-      <i data-lucide="message-square-off" class="w-8 h-8 text-slate-300 mb-2"></i>
-      <p class="text-sm text-slate-400">No channels selected.</p>
-      <p class="text-xs text-slate-400 mt-0.5">Enable at least one channel above to configure a template.</p>
+    return `<div class="flex flex-col items-center justify-center py-8 text-center border border-dashed border-neutral-200 rounded">
+      <i data-lucide="message-square-off" class="w-8 h-8 text-neutral-300 mb-2"></i>
+      <p class="text-sm text-neutral-400">No channels selected.</p>
+      <p class="text-xs text-neutral-400 mt-0.5">Enable at least one channel above to configure a template.</p>
     </div>`;
   }
 
@@ -255,13 +255,13 @@ function buildTemplateSectionHTML(eventKey, channels) {
   const activeTemplate = AppState.templates.find(t => t.messageEvent === eventKey && t.channel === drawerActiveChannel);
 
   const tabSms = hasSms ? `<button onclick="switchDrawerChannel('${eventKey}', 'sms')"
-    class="px-3 py-1 rounded text-xs font-medium ${drawerActiveChannel === 'sms' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">SMS</button>` : '';
+    class="px-3 py-1 rounded text-xs font-medium ${drawerActiveChannel === 'sms' ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}">SMS</button>` : '';
   const tabEmail = hasEmail ? `<button onclick="switchDrawerChannel('${eventKey}', 'email')"
-    class="px-3 py-1 rounded text-xs font-medium ${drawerActiveChannel === 'email' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Email</button>` : '';
+    class="px-3 py-1 rounded text-xs font-medium ${drawerActiveChannel === 'email' ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}">Email</button>` : '';
 
   return `
     <div class="flex gap-2 mb-3">${tabSms}${tabEmail}</div>
-    ${activeTemplate ? buildEditorHTML(eventKey, drawerActiveChannel, activeTemplate) : '<p class="text-sm text-slate-400">No template configured for this channel.</p>'}
+    ${activeTemplate ? buildEditorHTML(eventKey, drawerActiveChannel, activeTemplate) : '<p class="text-sm text-neutral-400">No template configured for this channel.</p>'}
   `;
 }
 
@@ -273,36 +273,36 @@ function buildEditorHTML(eventKey, channel, template) {
     <div class="relative inline-block" id="merge-dropdown-wrap">
       <button type="button" id="merge-field-btn"
         onclick="toggleMergeDropdown()"
-        class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200">
+        class="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-neutral-100 text-neutral-600 hover:bg-neutral-200 border border-neutral-200">
         <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Insert Field
         <i data-lucide="chevron-down" class="w-3 h-3 ml-0.5"></i>
       </button>
-      <div id="merge-field-dropdown" class="hidden absolute left-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded shadow-lg z-[200] py-1 max-h-56 overflow-y-auto">
-        ${MERGE_FIELDS.map(f => `<button type="button" onclick="insertMergeField('${f.token}')" class="block w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-sky-50 hover:text-sky-800">${f.label}</button>`).join('')}
+      <div id="merge-field-dropdown" class="hidden absolute left-0 top-full mt-1 w-52 bg-white border border-neutral-200 rounded shadow-lg z-[200] py-1 max-h-56 overflow-y-auto">
+        ${MERGE_FIELDS.map(f => `<button type="button" onclick="insertMergeField('${f.token}')" class="block w-full text-left px-3 py-1.5 text-xs text-neutral-700 hover:bg-primary-50 hover:text-primary-800">${f.label}</button>`).join('')}
       </div>
     </div>`;
 
   const emailToolbar = isEmail ? `
     <button type="button" onclick="document.execCommand('bold')" title="Bold"
-      class="px-2 py-1 rounded text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">B</button>
+      class="px-2 py-1 rounded text-xs font-bold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-200">B</button>
     <button type="button" onclick="document.execCommand('italic')" title="Italic"
-      class="px-2 py-1 rounded text-xs italic bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">I</button>
+      class="px-2 py-1 rounded text-xs italic bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-200">I</button>
     <button type="button" onclick="document.execCommand('underline')" title="Underline"
-      class="px-2 py-1 rounded text-xs underline bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">U</button>
-    <span class="w-px bg-slate-300 mx-1 self-stretch"></span>
+      class="px-2 py-1 rounded text-xs underline bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-200">U</button>
+    <span class="w-px bg-neutral-300 mx-1 self-stretch"></span>
     <button type="button" onclick="document.execCommand('insertUnorderedList')" title="Bullet list"
-      class="px-2 py-1 rounded text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+      class="px-2 py-1 rounded text-xs bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-200">
       <i data-lucide="list" class="w-3.5 h-3.5"></i>
     </button>
     <button type="button" onclick="editorInsertLink()" title="Insert link"
-      class="px-2 py-1 rounded text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+      class="px-2 py-1 rounded text-xs bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-200">
       <i data-lucide="link" class="w-3.5 h-3.5"></i>
     </button>
-    <span class="w-px bg-slate-300 mx-1 self-stretch"></span>` : '';
+    <span class="w-px bg-neutral-300 mx-1 self-stretch"></span>` : '';
 
   return `
-    <div class="border border-slate-200 rounded overflow-hidden focus-within:border-sky-500 transition-colors">
-      <div class="flex items-center gap-1 px-2 py-1.5 border-b border-slate-200 bg-slate-50 flex-wrap">
+    <div class="border border-neutral-200 rounded overflow-hidden focus-within:border-primary-500 transition-colors">
+      <div class="flex items-center gap-1 px-2 py-1.5 border-b border-neutral-200 bg-neutral-50 flex-wrap">
         ${emailToolbar}
         ${mergeDropdown}
       </div>
@@ -311,7 +311,7 @@ function buildEditorHTML(eventKey, channel, template) {
         spellcheck="true"
         data-event="${eventKey}"
         data-channel="${channel}"
-        class="min-h-[120px] px-3 py-2 text-sm text-slate-800 focus:outline-none wysiwyg-body"
+        class="min-h-[120px] px-3 py-2 text-sm text-neutral-800 focus:outline-none wysiwyg-body"
       >${bodyHTML}</div>
     </div>
     ${buildLockedFooterHTML(template.lockedFooter, channel)}
@@ -330,12 +330,12 @@ function buildLockedFooterHTML(lockedFooter, channel) {
     if (!a) return '';
     return `<a href="#" onclick="return false" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold ${a.color} no-underline">${a.label}</a>`;
   }).join('');
-  const unsubBtn = `<a href="#" onclick="return false" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 no-underline">Unsubscribe</a>`;
+  const unsubBtn = `<a href="#" onclick="return false" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-500 border border-neutral-200 hover:bg-neutral-200 no-underline">Unsubscribe</a>`;
   return `
-    <div class="mt-2 border border-slate-200 rounded overflow-hidden">
-      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border-b border-slate-200">
-        <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i>
-        <span class="text-xs text-slate-400 font-medium">System-generated footer — cannot be edited</span>
+    <div class="mt-2 border border-neutral-200 rounded overflow-hidden">
+      <div class="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-50 border-b border-neutral-200">
+        <i data-lucide="lock" class="w-3 h-3 text-neutral-400"></i>
+        <span class="text-xs text-neutral-400 font-medium">System-generated footer — cannot be edited</span>
       </div>
       <div class="px-4 py-3 bg-white flex flex-wrap items-center gap-2">
         ${actionBtns}
@@ -354,7 +354,7 @@ function bodyTextToHTML(text) {
 
 function chipHTML(token) {
   const label = (MERGE_FIELDS.find(f => f.token === token) || { label: token }).label;
-  return `<span contenteditable="false" data-token="${token}" class="merge-chip inline-flex items-center bg-sky-100 text-sky-800 text-xs font-medium px-2 py-0.5 rounded-full mx-0.5 select-none cursor-default">${label}<button type="button" onclick="this.parentElement.remove()" class="ml-1 text-sky-500 hover:text-sky-800 leading-none">&times;</button></span>`;
+  return `<span contenteditable="false" data-token="${token}" class="merge-chip inline-flex items-center bg-primary-100 text-primary-800 text-xs font-medium px-2 py-0.5 rounded-full mx-0.5 select-none cursor-default">${label}<button type="button" onclick="this.parentElement.remove()" class="ml-1 text-primary-500 hover:text-primary-800 leading-none">&times;</button></span>`;
 }
 
 function toggleMergeDropdown() {
@@ -430,7 +430,7 @@ function onChannelChange(eventKey) {
   const section = document.getElementById("drawer-template-section");
   if (!section) return;
 
-  section.innerHTML = `<p class="text-sm font-medium text-slate-800 mb-2">Message Template</p>` + buildTemplateSectionHTML(eventKey, channels);
+  section.innerHTML = `<p class="text-sm font-medium text-neutral-800 mb-2">Message Template</p>` + buildTemplateSectionHTML(eventKey, channels);
   if (typeof lucide !== "undefined") lucide.createIcons();
   initEditorListeners();
 }
@@ -438,22 +438,22 @@ function onChannelChange(eventKey) {
 function buildCadenceSectionHTML(eventKey, cadence) {
   if (eventKey === "APPOINTMENT_CONFIRMATION") {
     return `
-      <p class="text-sm font-medium text-slate-800 mb-3">Cadence & Timing</p>
-      <table class="w-full text-sm border border-slate-200 rounded overflow-hidden">
+      <p class="text-sm font-medium text-neutral-800 mb-3">Cadence & Timing</p>
+      <table class="w-full text-sm border border-neutral-200 rounded overflow-hidden">
         <thead>
-          <tr class="bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
+          <tr class="bg-neutral-50 text-xs font-medium uppercase tracking-wider text-neutral-500">
             <th class="px-4 py-2 text-left">#</th>
             <th class="px-4 py-2 text-left">Days Before Appointment</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="border-t border-slate-100">
-            <td class="px-4 py-2 text-slate-600 font-medium whitespace-nowrap">Confirmation</td>
+          <tr class="border-t border-neutral-100">
+            <td class="px-4 py-2 text-neutral-600 font-medium whitespace-nowrap">Confirmation</td>
             <td class="px-4 py-2">
               <input id="cad-confirmationDaysBefore" type="number" min="1" max="30"
                 value="${cadence.confirmationDaysBefore || 5}"
-                class="border border-slate-200 rounded px-2 py-1 text-sm w-20 focus:outline-none focus:border-sky-500">
-              <span class="text-xs text-slate-400 ml-1">days</span>
+                class="border border-neutral-200 rounded px-2 py-1 text-sm w-20 focus:outline-none focus:border-primary-500">
+              <span class="text-xs text-neutral-400 ml-1">days</span>
             </td>
           </tr>
         </tbody>
@@ -472,13 +472,13 @@ function buildCadenceSectionHTML(eventKey, cadence) {
       const maxDays = i === 0 ? 30 : reminders[i - 1].daysBefore - 1;
       const isFixed = maxDays === 1;
       const daysCell = isFixed
-        ? `<span class="text-sm text-slate-700 font-medium">1</span> <span class="text-xs text-slate-400">day</span>`
+        ? `<span class="text-sm text-neutral-700 font-medium">1</span> <span class="text-xs text-neutral-400">day</span>`
         : `<input type="number" min="1" max="${maxDays}" value="${r.daysBefore}"
             oninput="updateReminderDays(${i}, this.value)"
-            class="border border-slate-200 rounded px-2 py-1 text-sm w-20 focus:outline-none focus:border-sky-500"><span class="text-xs text-slate-400 ml-1">days <span class="text-slate-300">(max ${maxDays})</span></span>`;
+            class="border border-neutral-200 rounded px-2 py-1 text-sm w-20 focus:outline-none focus:border-primary-500"><span class="text-xs text-neutral-400 ml-1">days <span class="text-neutral-300">(max ${maxDays})</span></span>`;
       return `
-      <tr class="border-t border-slate-100">
-        <td class="px-4 py-2 text-slate-600 font-medium whitespace-nowrap">Reminder ${i + 1}</td>
+      <tr class="border-t border-neutral-100">
+        <td class="px-4 py-2 text-neutral-600 font-medium whitespace-nowrap">Reminder ${i + 1}</td>
         <td class="px-4 py-2">${daysCell}</td>
         <td class="px-4 py-2">
           <div class="flex gap-3">
@@ -486,13 +486,13 @@ function buildCadenceSectionHTML(eventKey, cadence) {
               <input type="checkbox" ${r.channels.includes("sms") ? "checked" : ""}
                 onchange="drawerReminders[${i}].channels = getReminderChannels(${i})"
                 class="reminder-ch-sms-${i} w-3.5 h-3.5 cursor-pointer">
-              <span class="text-xs text-slate-600">SMS</span>
+              <span class="text-xs text-neutral-600">SMS</span>
             </label>
             <label class="flex items-center gap-1 cursor-pointer">
               <input type="checkbox" ${r.channels.includes("email") ? "checked" : ""}
                 onchange="drawerReminders[${i}].channels = getReminderChannels(${i})"
                 class="reminder-ch-email-${i} w-3.5 h-3.5 cursor-pointer">
-              <span class="text-xs text-slate-600">Email</span>
+              <span class="text-xs text-neutral-600">Email</span>
             </label>
           </div>
         </td>
@@ -505,10 +505,10 @@ function buildCadenceSectionHTML(eventKey, cadence) {
     }).join("");
 
     return `
-      <p class="text-sm font-medium text-slate-800 mb-3">Cadence & Timing</p>
-      <table class="w-full text-sm border border-slate-200 rounded overflow-hidden">
+      <p class="text-sm font-medium text-neutral-800 mb-3">Cadence & Timing</p>
+      <table class="w-full text-sm border border-neutral-200 rounded overflow-hidden">
         <thead>
-          <tr class="bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
+          <tr class="bg-neutral-50 text-xs font-medium uppercase tracking-wider text-neutral-500">
             <th class="px-4 py-2 text-left">#</th>
             <th class="px-4 py-2 text-left">Days Before</th>
             <th class="px-4 py-2 text-left">Channels</th>
@@ -516,15 +516,15 @@ function buildCadenceSectionHTML(eventKey, cadence) {
           </tr>
         </thead>
         <tbody>
-          ${rows.length > 0 ? rows : '<tr class="border-t border-slate-100"><td colspan="4" class="px-4 py-4 text-center text-xs text-slate-400">No reminders configured.</td></tr>'}
+          ${rows.length > 0 ? rows : '<tr class="border-t border-neutral-100"><td colspan="4" class="px-4 py-4 text-center text-xs text-neutral-400">No reminders configured.</td></tr>'}
         </tbody>
       </table>
       ${atMax
-        ? `<p class="mt-2 text-xs text-slate-400">Maximum of 3 reminders reached.</p>`
+        ? `<p class="mt-2 text-xs text-neutral-400">Maximum of 3 reminders reached.</p>`
         : blockedByDays
           ? `<p class="mt-2 text-xs text-amber-600">Increase the last reminder's days before to add another reminder.</p>`
           : `<button onclick="addReminderRow()"
-              class="mt-2 flex items-center gap-1.5 text-xs text-sky-700 hover:text-sky-900 font-medium px-2 py-1 rounded hover:bg-sky-50">
+              class="mt-2 flex items-center gap-1.5 text-xs text-primary-700 hover:text-primary-900 font-medium px-2 py-1 rounded hover:bg-primary-50">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Reminder
             </button>`
       }
@@ -585,7 +585,7 @@ function drawerToggleEnabled(eventKey) {
   const btn = document.getElementById("drawer-toggle-btn");
   const enabled = evt.enabled;
   if (btn) {
-    btn.className = `relative w-11 h-6 rounded-full transition-colors ${enabled ? 'bg-sky-600' : 'bg-slate-300'}`;
+    btn.className = `relative w-11 h-6 rounded-full transition-colors ${enabled ? 'bg-primary-600' : 'bg-neutral-300'}`;
     btn.querySelector("span").className = `absolute top-1 ${enabled ? 'right-1' : 'left-1'} w-4 h-4 bg-white rounded-full shadow transition-all`;
   }
 }
@@ -600,7 +600,7 @@ function switchDrawerChannel(eventKey, ch) {
 
   const section = document.getElementById("drawer-template-section");
   if (!section) return;
-  section.innerHTML = `<p class="text-sm font-medium text-slate-800 mb-2">Message Template</p>` + buildTemplateSectionHTML(eventKey, channels);
+  section.innerHTML = `<p class="text-sm font-medium text-neutral-800 mb-2">Message Template</p>` + buildTemplateSectionHTML(eventKey, channels);
   if (typeof lucide !== "undefined") lucide.createIcons();
   initEditorListeners();
 }
@@ -645,7 +645,7 @@ function closeEventDrawer() {
 }
 
 function highlightMergeVars(text) {
-  return text.replace(/\[([A-Z_]+)\]/g, '<span class="bg-sky-50 text-sky-700 px-1 rounded font-medium">[$1]</span>');
+  return text.replace(/\[([A-Z_]+)\]/g, '<span class="bg-primary-50 text-primary-700 px-1 rounded font-medium">[$1]</span>');
 }
 
 // ─── 6.5 Quiet Hours ────────────────────────────────────────────────────────────
@@ -669,26 +669,26 @@ function renderQuietHours() {
   const endLabel = new Date(`2000-01-01T${qh.end}`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
   return `
-    <h1 class="text-2xl font-bold text-slate-900">Quiet Hours</h1>
-    <p class="text-sm text-slate-500 mt-1">Messages will not be sent during quiet hours. They will be queued and sent when the window ends.</p>
+    <h1 class="text-2xl font-bold text-neutral-900">Quiet Hours</h1>
+    <p class="text-sm text-neutral-500 mt-1">Messages will not be sent during quiet hours. They will be queued and sent when the window ends.</p>
 
-    <div class="mt-6 bg-white border border-slate-200 rounded-lg p-6">
-      <div class="mb-4 p-3 bg-sky-50 border border-sky-200 rounded">
-        <p class="text-sm text-sky-800"><strong>Current quiet window:</strong> ${startLabel} — ${endLabel}</p>
-        <p class="text-xs text-sky-600 mt-1">No automated messages will be delivered during this window.</p>
+    <div class="mt-6 bg-white border border-neutral-200 rounded-lg p-6">
+      <div class="mb-4 p-3 bg-primary-50 border border-primary-200 rounded">
+        <p class="text-sm text-primary-800"><strong>Current quiet window:</strong> ${startLabel} — ${endLabel}</p>
+        <p class="text-xs text-primary-600 mt-1">No automated messages will be delivered during this window.</p>
       </div>
       <div class="flex items-center gap-6">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Start Time</label>
+          <label class="block text-sm font-medium text-neutral-700 mb-1">Start Time</label>
           <select onchange="updateQuietHours('start', this.value)"
-            class="border border-slate-200 rounded px-3 py-2 text-sm w-40 focus:outline-none focus:border-sky-500">
+            class="border border-neutral-200 rounded px-3 py-2 text-sm w-40 focus:outline-none focus:border-primary-500">
             ${timeOptions(qh.start)}
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">End Time</label>
+          <label class="block text-sm font-medium text-neutral-700 mb-1">End Time</label>
           <select onchange="updateQuietHours('end', this.value)"
-            class="border border-slate-200 rounded px-3 py-2 text-sm w-40 focus:outline-none focus:border-sky-500">
+            class="border border-neutral-200 rounded px-3 py-2 text-sm w-40 focus:outline-none focus:border-primary-500">
             ${timeOptions(qh.end)}
           </select>
         </div>
@@ -715,44 +715,44 @@ function renderTemplatedResponses() {
   });
 
   return `
-    <h1 class="text-2xl font-bold text-slate-900">Templated Responses</h1>
-    <p class="text-sm text-slate-500 mt-1">Quick-reply templates staff can use when composing messages.</p>
+    <h1 class="text-2xl font-bold text-neutral-900">Templated Responses</h1>
+    <p class="text-sm text-neutral-500 mt-1">Quick-reply templates staff can use when composing messages.</p>
 
     <div class="mt-6 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-neutral-400"></i>
           <input type="text" id="tr-search-input" placeholder="Search responses..." value="${trSearch}"
             onkeydown="if(event.key==='Enter') runTrSearch()"
-            class="pl-9 pr-3 py-2 border border-slate-200 rounded text-sm w-64 focus:outline-none focus:border-sky-500">
+            class="pl-9 pr-3 py-2 border border-neutral-200 rounded text-sm w-64 focus:outline-none focus:border-primary-500">
         </div>
-        <button onclick="runTrSearch()" class="px-3 py-2 text-sm font-medium bg-slate-100 text-slate-700 rounded hover:bg-slate-200 border border-slate-200">Search</button>
-        ${trSearch ? `<button onclick="clearTrSearch()" class="flex items-center gap-1 px-3 py-2 text-sm text-slate-500 rounded hover:bg-slate-100 border border-slate-200"><i data-lucide="x" class="w-3.5 h-3.5"></i> Clear</button>` : ''}
+        <button onclick="runTrSearch()" class="px-3 py-2 text-sm font-medium bg-neutral-100 text-neutral-700 rounded hover:bg-neutral-200 border border-neutral-200">Search</button>
+        ${trSearch ? `<button onclick="clearTrSearch()" class="flex items-center gap-1 px-3 py-2 text-sm text-neutral-500 rounded hover:bg-neutral-100 border border-neutral-200"><i data-lucide="x" class="w-3.5 h-3.5"></i> Clear</button>` : ''}
       </div>
-      <button onclick="openTrDrawer()" class="bg-sky-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-sky-700">+ Create</button>
+      <button onclick="openTrDrawer()" class="bg-primary-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-primary-700">+ Create</button>
     </div>
 
-    <div class="mt-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="mt-4 bg-white border border-neutral-200 rounded-lg overflow-hidden">
       <table class="w-full">
         <thead>
-          <tr class="bg-slate-50 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+          <tr class="bg-neutral-50 text-left text-xs font-medium uppercase tracking-wider text-neutral-500">
             <th class="px-4 py-3">Name</th>
             <th class="px-4 py-3">Body Preview</th>
             <th class="px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-neutral-100">
           ${filtered.map(r => `
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-3 text-sm font-medium text-slate-900">${r.title}</td>
-              <td class="px-4 py-3 text-sm text-slate-500 truncate max-w-xs">${r.body.slice(0, 60)}${r.body.length > 60 ? '…' : ''}</td>
+            <tr class="hover:bg-neutral-50">
+              <td class="px-4 py-3 text-sm font-medium text-neutral-900">${r.title}</td>
+              <td class="px-4 py-3 text-sm text-neutral-500 truncate max-w-xs">${r.body.slice(0, 60)}${r.body.length > 60 ? '…' : ''}</td>
               <td class="px-4 py-3 text-right">
-                <button onclick="openTrDrawer('${r.id}')" class="text-xs text-sky-700 hover:underline mr-3">Edit</button>
+                <button onclick="openTrDrawer('${r.id}')" class="text-xs text-primary-700 hover:underline mr-3">Edit</button>
                 <button onclick="deleteTr('${r.id}')" class="text-xs text-red-500 hover:underline">Delete</button>
               </td>
             </tr>
           `).join("")}
-          ${filtered.length === 0 ? '<tr><td colspan="3" class="px-4 py-6 text-center text-sm text-slate-400">No templated responses found.</td></tr>' : ''}
+          ${filtered.length === 0 ? '<tr><td colspan="3" class="px-4 py-6 text-center text-sm text-neutral-400">No templated responses found.</td></tr>' : ''}
         </tbody>
       </table>
     </div>
@@ -781,32 +781,32 @@ function openTrDrawer(editId) {
 
   const drawer = document.createElement("div");
   drawer.id = "tr-drawer";
-  drawer.className = "fixed top-12 right-0 bottom-0 w-[480px] bg-white border-l border-slate-200 z-[160] flex flex-col shadow-xl";
+  drawer.className = "fixed top-12 right-0 bottom-0 w-[480px] bg-white border-l border-neutral-200 z-[160] flex flex-col shadow-xl";
   drawer.innerHTML = `
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 flex-shrink-0">
-      <h2 class="text-base font-semibold text-slate-900">${existing ? 'Edit' : 'Create'} Templated Response</h2>
-      <button onclick="closeTrDrawer()" class="text-slate-400 hover:text-slate-600 p-1 rounded hover:bg-slate-100">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 flex-shrink-0">
+      <h2 class="text-base font-semibold text-neutral-900">${existing ? 'Edit' : 'Create'} Templated Response</h2>
+      <button onclick="closeTrDrawer()" class="text-neutral-400 hover:text-neutral-600 p-1 rounded hover:bg-neutral-100">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
     <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Title</label>
+        <label class="block text-sm font-medium text-neutral-700 mb-1">Title</label>
         <input id="tr-title" type="text" value="${existing ? existing.title : ''}"
           placeholder="e.g. Directions to Clinic"
-          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
-        <p class="text-xs text-slate-400 mt-1">Shown to staff when selecting a templated response.</p>
+          class="w-full border border-neutral-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary-500">
+        <p class="text-xs text-neutral-400 mt-1">Shown to staff when selecting a templated response.</p>
       </div>
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Body</label>
+        <label class="block text-sm font-medium text-neutral-700 mb-1">Body</label>
         <textarea id="tr-body" rows="8"
-          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500 resize-none">${existing ? existing.body : ''}</textarea>
-        <p class="text-xs text-slate-400 mt-1">The message text that will be inserted when this response is used.</p>
+          class="w-full border border-neutral-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary-500 resize-none">${existing ? existing.body : ''}</textarea>
+        <p class="text-xs text-neutral-400 mt-1">The message text that will be inserted when this response is used.</p>
       </div>
     </div>
-    <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
-      <button onclick="closeTrDrawer()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
-      <button onclick="saveTr('${editId || ''}')" class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700">Save</button>
+    <div class="flex-shrink-0 px-6 py-4 border-t border-neutral-200 flex justify-end gap-2">
+      <button onclick="closeTrDrawer()" class="px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 rounded">Cancel</button>
+      <button onclick="saveTr('${editId || ''}')" class="px-4 py-2 text-sm bg-primary-600 text-white rounded font-medium hover:bg-primary-700">Save</button>
     </div>
   `;
 
@@ -852,30 +852,30 @@ function renderContactInfo() {
   const clinic = AppState.clinicSettings;
 
   return `
-    <h1 class="text-2xl font-bold text-slate-900">Communication Channels</h1>
-    <p class="text-sm text-slate-500 mt-1">Configure the phone number and email address used for outbound patient communications.</p>
+    <h1 class="text-2xl font-bold text-neutral-900">Communication Channels</h1>
+    <p class="text-sm text-neutral-500 mt-1">Configure the phone number and email address used for outbound patient communications.</p>
 
-    <div class="mt-6 bg-white border border-slate-200 rounded-lg p-6">
+    <div class="mt-6 bg-white border border-neutral-200 rounded-lg p-6">
       <div class="space-y-5">
         <div>
-          <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Clinic Name</label>
-          <p class="text-sm font-medium text-slate-900">${clinic.name}</p>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Clinic Name</label>
+          <p class="text-sm font-medium text-neutral-900">${clinic.name}</p>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">SMS Phone Number</label>
+          <label class="block text-sm font-medium text-neutral-700 mb-1">SMS Phone Number</label>
           <input id="cc-phone" type="text" value="${clinic.phone}"
-            class="border border-slate-200 rounded px-3 py-2 text-sm w-64 focus:outline-none focus:border-sky-500">
-          <p class="text-xs text-slate-400 mt-1">The number patients will receive SMS messages from.</p>
+            class="border border-neutral-200 rounded px-3 py-2 text-sm w-64 focus:outline-none focus:border-primary-500">
+          <p class="text-xs text-neutral-400 mt-1">The number patients will receive SMS messages from.</p>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Outbound Email Address</label>
+          <label class="block text-sm font-medium text-neutral-700 mb-1">Outbound Email Address</label>
           <input id="cc-email" type="email" value="${clinic.email}"
-            class="border border-slate-200 rounded px-3 py-2 text-sm w-72 focus:outline-none focus:border-sky-500">
-          <p class="text-xs text-slate-400 mt-1">The address patients will receive email communications from.</p>
+            class="border border-neutral-200 rounded px-3 py-2 text-sm w-72 focus:outline-none focus:border-primary-500">
+          <p class="text-xs text-neutral-400 mt-1">The address patients will receive email communications from.</p>
         </div>
       </div>
-      <div class="mt-6 pt-5 border-t border-slate-100 flex justify-end">
-        <button onclick="saveCommChannels()" class="bg-sky-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-sky-700">Save Changes</button>
+      <div class="mt-6 pt-5 border-t border-neutral-100 flex justify-end">
+        <button onclick="saveCommChannels()" class="bg-primary-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-primary-700">Save Changes</button>
       </div>
     </div>
   `;

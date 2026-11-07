@@ -73,6 +73,9 @@ function updateModuleLabel() {
   if (label && config) {
     label.textContent = config.label;
   }
+  document.querySelectorAll("#module-dropdown [data-module]").forEach(el => {
+    el.classList.toggle("menu-item-active", el.dataset.module === currentModule);
+  });
 }
 
 // Close dropdown when clicking outside
@@ -105,30 +108,38 @@ function buildCommunicationsSidebar(sidebar) {
   const noShowCount = (typeof getNoShowCount === 'function') ? getNoShowCount() : 0;
   const readCount = (typeof getReadCount === 'function') ? getReadCount() : 0;
   const filters = [
-    { key: "all",        label: "All",        badge: null },
-    { key: "unread",     label: "Unread",     badge: unreadCount,     badgeActive: "bg-white/30 text-white", badgeInactive: "bg-sky-100 text-sky-700" },
-    { key: "read",       label: "Read",       badge: readCount,       badgeActive: "bg-white/30 text-white", badgeInactive: "bg-slate-100 text-slate-600" },
-    { key: "---" },
-    { key: "failed",     label: "Failed",     badge: failedCount,     badgeActive: "bg-white/30 text-white", badgeInactive: "bg-red-100 text-red-600" },
-    { key: "at-risk",    label: "At-Risk",    badge: atRiskCount,     badgeActive: "bg-white/30 text-white", badgeInactive: "bg-amber-100 text-amber-700" },
-    { key: "reschedule", label: "Reschedule", badge: rescheduleCount,  badgeActive: "bg-white/30 text-white", badgeInactive: "bg-red-100 text-red-600" },
-    { key: "no-show",    label: "No-Show",    badge: noShowCount,     badgeActive: "bg-white/30 text-white", badgeInactive: "bg-red-100 text-red-600" },
-    { key: "---" },
-    { key: "starred",    label: "Starred",    badge: starredCount,    badgeActive: "bg-white/30 text-white", badgeInactive: "bg-amber-100 text-amber-700" },
-    { key: "archived",   label: "Archived",   badge: null }
+    { key: "all",        label: "All",        icon: "inbox",          badge: null },
+    { key: "unread",     label: "Unread",     icon: "mail",           badge: unreadCount,     tone: "primary" },
+    { key: "read",       label: "Read",       icon: "mail-open",      badge: readCount,       tone: "neutral" },
+    { key: "---", label: "Needs attention" },
+    { key: "failed",     label: "Failed",     icon: "circle-alert",   badge: failedCount,     tone: "danger" },
+    { key: "at-risk",    label: "At-Risk",    icon: "triangle-alert", badge: atRiskCount,     tone: "warning" },
+    { key: "reschedule", label: "Reschedule", icon: "calendar-clock", badge: rescheduleCount, tone: "danger" },
+    { key: "no-show",    label: "No-Show",    icon: "user-x",         badge: noShowCount,     tone: "danger" },
+    { key: "---", label: "Organize" },
+    { key: "starred",    label: "Starred",    icon: "star",           badge: starredCount,    tone: "warning" },
+    { key: "archived",   label: "Archived",   icon: "archive",        badge: null }
   ];
+  const badgeTones = {
+    primary: "bg-primary-100 text-primary-700",
+    neutral: "bg-neutral-100 text-neutral-600",
+    danger:  "bg-red-50 text-red-700",
+    warning: "bg-amber-100 text-amber-800"
+  };
 
   sidebar.innerHTML = `
     <div class="flex flex-col gap-0.5">
+      <div class="section-label px-3 pb-2">Messages</div>
       ${filters.map(f => {
-        if (f.key === '---') return `<div class="my-1 mx-2 border-t border-slate-200"></div>`;
+        if (f.key === '---') return `<div class="section-label px-3 pt-4 pb-2">${f.label}</div>`;
         const isActive = (typeof inboxFilter !== 'undefined' ? inboxFilter : 'all') === f.key;
         const badgeHtml = f.badge > 0
-          ? `<span class="text-xs font-medium rounded-full px-1.5 py-0.5 leading-none ${isActive ? f.badgeActive : f.badgeInactive}">${f.badge}</span>`
+          ? `<span class="nav-badge ${isActive ? 'bg-white/20 text-white' : badgeTones[f.tone]}">${f.badge}</span>`
           : '';
         return `
           <div onclick="${f.key === 'all' ? 'resetInboxAll()' : `router.navigateTo('inbox', {filter: '${f.key}'})`};"
-            class="flex items-center px-3 py-2 rounded text-sm cursor-pointer ${isActive ? 'bg-sky-600 text-white font-medium' : 'text-slate-700 hover:bg-sky-50'}">
+            class="nav-item ${isActive ? 'nav-item-active' : ''}">
+            <i data-lucide="${f.icon}" class="w-4 h-4 shrink-0 ${isActive ? '' : 'text-neutral-500'}"></i>
             <span class="flex-1">${f.label}</span>
             ${badgeHtml}
           </div>
@@ -290,7 +301,7 @@ const router = (function () {
     config.sidebar.forEach(item => {
       if (item.section && item.section !== lastSection) {
         lastSection = item.section;
-        html += `<div class="text-slate-500 font-semibold text-xs uppercase tracking-wider px-3 pt-4 pb-1">${item.section}</div>`;
+        html += `<div class="section-label px-3 ${lastSection === config.sidebar[0].section ? 'pt-0' : 'pt-4'} pb-2">${item.section}</div>`;
       }
 
       const isActive = currentRoute === "settings"
@@ -299,13 +310,11 @@ const router = (function () {
         ? item.route === `clinic-settings/${currentParams.subpage}`
         : item.route === currentRoute;
 
-      const activeClass = isActive
-        ? "flex items-center gap-3 px-3 py-2 rounded bg-sky-600 text-white text-sm font-medium cursor-pointer"
-        : "flex items-center gap-3 px-3 py-2 rounded text-sky-700 hover:bg-sky-50 text-sm cursor-pointer";
+      const activeClass = isActive ? "nav-item nav-item-active" : "nav-item";
 
       html += `
         <div data-route="${item.route}" onclick="router.navigateTo('${item.route}')" class="${activeClass}">
-          <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? '' : 'text-neutral-500'}"></i>
           <span>${item.label}</span>
         </div>
       `;

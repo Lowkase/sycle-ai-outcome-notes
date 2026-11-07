@@ -53,26 +53,26 @@ function openNoShowModal(appointmentId) {
   modal.innerHTML = `
     <div class="bg-white rounded-xl shadow-xl p-6 w-[650px] flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold text-slate-800">No Show</h2>
-        <button onclick="document.getElementById('no-show-modal').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h2 class="text-base font-semibold text-neutral-800">No Show</h2>
+        <button onclick="document.getElementById('no-show-modal').remove()" class="text-neutral-400 hover:text-neutral-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+      <div class="bg-primary-50 border border-primary-200 rounded-lg px-4 py-3 text-sm text-primary-800">
         In the full product, clicking this will navigate the user to the <strong>Appointment Summary</strong> popup. The user can reschedule or cancel/delete the appointment by changing its status.
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col gap-3">
+      <div class="bg-neutral-50 border border-neutral-200 rounded-lg p-4 flex flex-col gap-3">
         <div>
-          <div class="text-sm font-semibold text-slate-700">Reschedule</div>
-          <div class="text-xs text-slate-500 mt-1">Prototype Note: The form below is for prototyping purposes only. In the full product, rescheduling is handled via the Appointment Summary popup.</div>
+          <div class="text-sm font-semibold text-neutral-700">Reschedule</div>
+          <div class="text-xs text-neutral-500 mt-1">Prototype Note: The form below is for prototyping purposes only. In the full product, rescheduling is handled via the Appointment Summary popup.</div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">New Date</label>
-          <input type="date" id="no-show-reschedule-date" class="w-full px-3 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500 bg-white" value="${appt.date}">
+          <label class="block text-xs font-medium text-neutral-700 mb-1">New Date</label>
+          <input type="date" id="no-show-reschedule-date" class="w-full px-3 py-2 border border-neutral-200 rounded text-sm focus:outline-none focus:border-primary-500 bg-white" value="${appt.date}">
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">New Time</label>
-          <select id="no-show-reschedule-time" class="w-full px-3 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500 bg-white">
+          <label class="block text-xs font-medium text-neutral-700 mb-1">New Time</label>
+          <select id="no-show-reschedule-time" class="w-full px-3 py-2 border border-neutral-200 rounded text-sm focus:outline-none focus:border-primary-500 bg-white">
             <option value="08:00">8:00 AM</option>
             <option value="08:30">8:30 AM</option>
             <option value="09:00">9:00 AM</option>
@@ -91,7 +91,7 @@ function openNoShowModal(appointmentId) {
             <option value="16:30">4:30 PM</option>
           </select>
         </div>
-        <button onclick="confirmNoShowReschedule('${appointmentId}')" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded px-4 py-2">Reschedule</button>
+        <button onclick="confirmNoShowReschedule('${appointmentId}')" class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded px-4 py-2">Reschedule</button>
       </div>
 
       <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col gap-2">
@@ -102,7 +102,7 @@ function openNoShowModal(appointmentId) {
       </div>
 
       <div class="flex justify-end">
-        <button onclick="document.getElementById('no-show-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+        <button onclick="document.getElementById('no-show-modal').remove()" class="px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 rounded">Close</button>
       </div>
     </div>
   `;
@@ -161,26 +161,26 @@ function openRescheduleModal(appointmentId) {
   modal.innerHTML = `
     <div class="bg-white rounded-xl shadow-xl p-6 w-[450px] flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold text-slate-800">Reschedule Appointment</h2>
-        <button onclick="document.getElementById('reschedule-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        <h2 class="text-base font-semibold text-neutral-800">Reschedule Appointment</h2>
+        <button onclick="document.getElementById('reschedule-modal').remove()" class="text-neutral-400 hover:text-neutral-600 text-xl">✕</button>
       </div>
       
-      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+      <div class="bg-primary-50 border border-primary-200 rounded-lg px-4 py-3 text-sm text-primary-800">
         In the full product, clicking this will navigate the user to the <strong>Appointment Summary</strong> popup. The user can reschedule, cancel or delete the appointment or change the status of the appointment (e.g. No Show, Confirmed, etc)
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col gap-3">
+      <div class="bg-neutral-50 border border-neutral-200 rounded-lg p-4 flex flex-col gap-3">
         <div>
-          <div class="text-sm font-semibold text-slate-700">Prototype Note</div>
-          <div class="text-xs text-slate-500 mt-1">The form below is for prototyping purposes only. In the full product, rescheduling is handled via the Appointment Summary popup.</div>
+          <div class="text-sm font-semibold text-neutral-700">Prototype Note</div>
+          <div class="text-xs text-neutral-500 mt-1">The form below is for prototyping purposes only. In the full product, rescheduling is handled via the Appointment Summary popup.</div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">New Date</label>
-          <input type="date" id="reschedule-date" class="w-full px-3 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500 bg-white" value="${appt.date}">
+          <label class="block text-xs font-medium text-neutral-700 mb-1">New Date</label>
+          <input type="date" id="reschedule-date" class="w-full px-3 py-2 border border-neutral-200 rounded text-sm focus:outline-none focus:border-primary-500 bg-white" value="${appt.date}">
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">New Time</label>
-          <select id="reschedule-time" class="w-full px-3 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500 bg-white">
+          <label class="block text-xs font-medium text-neutral-700 mb-1">New Time</label>
+          <select id="reschedule-time" class="w-full px-3 py-2 border border-neutral-200 rounded text-sm focus:outline-none focus:border-primary-500 bg-white">
             <option value="08:00">8:00 AM</option>
             <option value="08:30">8:30 AM</option>
             <option value="09:00">9:00 AM</option>
@@ -199,11 +199,11 @@ function openRescheduleModal(appointmentId) {
             <option value="16:30">4:30 PM</option>
           </select>
         </div>
-        <button onclick="confirmReschedule('${appointmentId}')" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded px-4 py-2">Reschedule</button>
+        <button onclick="confirmReschedule('${appointmentId}')" class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded px-4 py-2">Reschedule</button>
       </div>
 
       <div class="flex justify-end">
-        <button onclick="document.getElementById('reschedule-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+        <button onclick="document.getElementById('reschedule-modal').remove()" class="px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 rounded">Close</button>
       </div>
     </div>
   `;
@@ -244,45 +244,45 @@ router.registerScreen("dashboard", function (container, params) {
   container.innerHTML = `
     <div class="max-w-6xl mx-auto">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p class="text-sm text-slate-500 mt-1">Get a quick overview of your clinic's communications</p>
+        <h1 class="text-2xl font-bold text-neutral-900">Dashboard</h1>
+        <p class="text-sm text-neutral-500 mt-1">Get a quick overview of your clinic's communications</p>
       </div>
 
       <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
         <!-- Communications Widget -->
-        <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="bg-white border border-neutral-200 rounded-lg shadow-sm">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
             <div class="flex items-center gap-2">
-              <i data-lucide="mail" class="w-5 h-5 text-sky-600"></i>
-              <h2 class="text-lg font-semibold text-slate-900">Communications</h2>
+              <i data-lucide="mail" class="w-5 h-5 text-primary-600"></i>
+              <h2 class="text-lg font-semibold text-neutral-900">Communications</h2>
             </div>
             <div class="flex items-center gap-3">
               <div class="flex items-center gap-0.5">
-                <button onclick="openBlastModal()" class="p-1.5 rounded hover:bg-slate-100" title="Clinic Blast">
-                  <i data-lucide="radio" class="w-4 h-4 text-slate-500"></i>
+                <button onclick="openBlastModal()" class="p-1.5 rounded hover:bg-neutral-100" title="Clinic Blast">
+                  <i data-lucide="radio" class="w-4 h-4 text-neutral-500"></i>
                 </button>
-                <button onclick="openNewMessageModal()" class="p-1.5 rounded hover:bg-slate-100" title="New Message">
-                  <i data-lucide="square-pen" class="w-4 h-4 text-slate-500"></i>
+                <button onclick="openNewMessageModal()" class="p-1.5 rounded hover:bg-neutral-100" title="New Message">
+                  <i data-lucide="square-pen" class="w-4 h-4 text-neutral-500"></i>
                 </button>
               </div>
-              <a onclick="router.navigateTo('inbox', {filter: 'all'})" class="text-sm text-sky-700 hover:underline cursor-pointer">Show all →</a>
+              <a onclick="router.navigateTo('inbox', {filter: 'all'})" class="text-sm text-primary-700 hover:underline cursor-pointer">Show all →</a>
             </div>
           </div>
-          <div class="divide-y divide-slate-100">
+          <div class="divide-y divide-neutral-100">
             <!-- Unread -->
-            <a onclick="router.navigateTo('inbox', {filter: 'unread'})" class="flex items-center justify-between px-6 py-4 hover:bg-slate-50 cursor-pointer">
+            <a onclick="router.navigateTo('inbox', {filter: 'unread'})" class="flex items-center justify-between px-6 py-4 hover:bg-neutral-50 cursor-pointer">
               <div class="flex items-center gap-3">
-                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span class="text-sm text-slate-700">Unread Messages</span>
+                <span class="w-2 h-2 rounded-full bg-primary-500"></span>
+                <span class="text-sm text-neutral-700">Unread Messages</span>
               </div>
-              <span class="text-xs font-bold rounded-full px-2.5 py-0.5 text-white bg-sky-500">${unreadCount}</span>
+              <span class="text-xs font-bold rounded-full px-2.5 py-0.5 text-white bg-primary-500">${unreadCount}</span>
             </a>
             <!-- Failed -->
-            <a onclick="router.navigateTo('inbox', {filter: 'failed'})" class="flex items-center justify-between px-6 py-4 hover:bg-slate-50 cursor-pointer">
+            <a onclick="router.navigateTo('inbox', {filter: 'failed'})" class="flex items-center justify-between px-6 py-4 hover:bg-neutral-50 cursor-pointer">
               <div class="flex items-center gap-3">
                 <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                <span class="text-sm text-slate-700">Failed Deliveries</span>
+                <span class="text-sm text-neutral-700">Failed Deliveries</span>
               </div>
               <span class="text-xs font-bold rounded-full px-2.5 py-0.5 text-white bg-red-500">${failedCount}</span>
             </a>
@@ -290,61 +290,61 @@ router.registerScreen("dashboard", function (container, params) {
         </div>
 
         <!-- Appointment Widget -->
-        <div class="bg-white border border-slate-200 rounded-lg shadow-sm">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="bg-white border border-neutral-200 rounded-lg shadow-sm">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
             <div class="flex items-center gap-2">
-              <i data-lucide="calendar" class="w-5 h-5 text-sky-600"></i>
-              <h2 class="text-lg font-semibold text-slate-900">Appointments</h2>
+              <i data-lucide="calendar" class="w-5 h-5 text-primary-600"></i>
+              <h2 class="text-lg font-semibold text-neutral-900">Appointments</h2>
             </div>
-            <span class="bg-sky-100 text-sky-700 text-xs font-medium px-2.5 py-0.5 rounded-full">Today</span>
+            <span class="bg-primary-100 text-primary-700 text-xs font-medium px-2.5 py-0.5 rounded-full">Today</span>
           </div>
           <div class="px-6 py-4 space-y-5">
             <!-- At-Risk section -->
             <div>
-              <p class="text-xs font-medium uppercase tracking-wider text-slate-500 mb-3">At-Risk (Not Confirmed within 24hrs)</p>
+              <p class="text-xs font-medium uppercase tracking-wider text-neutral-500 mb-3">At-Risk (Not Confirmed within 24hrs)</p>
               ${atRiskAppts.length > 0 ? `
                 <table class="w-full">
                   <colgroup><col style="width:20%"><col style="width:28%"><col style="width:24%"><col style="width:28%"></colgroup>
                   <thead>
-                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-neutral-500">
                       <th class="pb-2">Time</th>
                       <th class="pb-2">Patient</th>
                       <th class="pb-2">Type</th>
                       <th class="pb-2">Provider</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-neutral-100">
                     ${atRiskAppts.slice(0, 3).map(appt => {
                       const patient = getPatientById(appt.patientId);
                       return `
-                        <tr class="hover:bg-slate-50 cursor-pointer" onclick="navigateToPatientThread('${appt.patientId}')">
-                          <td class="py-2.5 text-sm text-slate-700">${formatTime(appt.time)}</td>
+                        <tr class="hover:bg-neutral-50 cursor-pointer" onclick="navigateToPatientThread('${appt.patientId}')">
+                          <td class="py-2.5 text-sm text-neutral-700">${formatTime(appt.time)}</td>
                           <td class="py-2.5">
-                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-sky-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
+                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-primary-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
                           </td>
                           <td class="py-2.5">
                             <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">${appt.type}</span>
                           </td>
-                          <td class="py-2.5 text-xs text-slate-500">${appt.provider}</td>
+                          <td class="py-2.5 text-xs text-neutral-500">${appt.provider}</td>
                         </tr>
                       `;
                     }).join("")}
                   </tbody>
                 </table>
-                ${atRiskAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'at-risk'})" class="text-sm text-sky-700 hover:underline cursor-pointer mt-2 inline-block">See all (${atRiskAppts.length}) →</a>` : ''}
+                ${atRiskAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'at-risk'})" class="text-sm text-primary-700 hover:underline cursor-pointer mt-2 inline-block">See all (${atRiskAppts.length}) →</a>` : ''}
               ` : `
-                <p class="text-sm text-slate-400">No at-risk appointments today.</p>
+                <p class="text-sm text-neutral-400">No at-risk appointments today.</p>
               `}
             </div>
 
             <!-- Needs Reschedule section -->
-            <div class="border-t border-slate-100 pt-4">
+            <div class="border-t border-neutral-100 pt-4">
               <p class="text-xs font-medium uppercase tracking-wider text-red-500 mb-3">Needs Reschedule (Patient Declined or Requested New Time)</p>
               ${rescheduleAppts.length > 0 ? `
                 <table class="w-full">
                   <colgroup><col style="width:18%"><col style="width:26%"><col style="width:22%"><col style="width:22%"><col style="width:12%"></colgroup>
                   <thead>
-                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-neutral-500">
                       <th class="pb-2">Date</th>
                       <th class="pb-2">Patient</th>
                       <th class="pb-2">Type</th>
@@ -352,22 +352,22 @@ router.registerScreen("dashboard", function (container, params) {
                       <th class="pb-2">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-neutral-100">
                     ${rescheduleAppts.slice(0, 3).map(appt => {
                       const patient = getPatientById(appt.patientId);
                       return `
                         <tr class="hover:bg-red-50">
-                          <td class="py-2.5 text-sm text-slate-700" onclick="navigateToPatientThread('${appt.patientId}')">${formatDate(appt.date)}</td>
+                          <td class="py-2.5 text-sm text-neutral-700" onclick="navigateToPatientThread('${appt.patientId}')">${formatDate(appt.date)}</td>
                           <td class="py-2.5" onclick="navigateToPatientThread('${appt.patientId}')">
-                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-sky-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
+                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-primary-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
                           </td>
                           <td class="py-2.5" onclick="navigateToPatientThread('${appt.patientId}')">
                             <span class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full">${appt.type}</span>
                           </td>
-                          <td class="py-2.5 text-xs text-slate-500" onclick="navigateToPatientThread('${appt.patientId}')">${appt.provider}</td>
+                          <td class="py-2.5 text-xs text-neutral-500" onclick="navigateToPatientThread('${appt.patientId}')">${appt.provider}</td>
                           <td class="py-2.5 text-right">
-                            <button onclick="openApptSummaryModalForAppointment('${appt.id}')" class="p-1.5 rounded hover:bg-slate-100" title="Reschedule appointment">
-                              <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                            <button onclick="openApptSummaryModalForAppointment('${appt.id}')" class="p-1.5 rounded hover:bg-neutral-100" title="Reschedule appointment">
+                              <i data-lucide="calendar" class="w-4 h-4 text-neutral-500"></i>
                             </button>
                           </td>
                         </tr>
@@ -375,20 +375,20 @@ router.registerScreen("dashboard", function (container, params) {
                     }).join("")}
                   </tbody>
                 </table>
-                ${rescheduleAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'reschedule'})" class="text-sm text-sky-700 hover:underline cursor-pointer mt-2 inline-block">See all (${rescheduleAppts.length}) →</a>` : ''}
+                ${rescheduleAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'reschedule'})" class="text-sm text-primary-700 hover:underline cursor-pointer mt-2 inline-block">See all (${rescheduleAppts.length}) →</a>` : ''}
               ` : `
-                <p class="text-sm text-slate-400">No reschedule requests.</p>
+                <p class="text-sm text-neutral-400">No reschedule requests.</p>
               `}
             </div>
 
             <!-- No-Shows section -->
-            <div class="border-t border-slate-100 pt-4">
+            <div class="border-t border-neutral-100 pt-4">
               <p class="text-xs font-medium uppercase tracking-wider text-amber-600 mb-3">No-Shows</p>
               ${noShowAppts.length > 0 ? `
                 <table class="w-full">
                   <colgroup><col style="width:18%"><col style="width:26%"><col style="width:22%"><col style="width:22%"><col style="width:12%"></colgroup>
                   <thead>
-                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    <tr class="text-left text-xs font-medium uppercase tracking-wider text-neutral-500">
                       <th class="pb-2">Date</th>
                       <th class="pb-2">Patient</th>
                       <th class="pb-2">Type</th>
@@ -396,26 +396,26 @@ router.registerScreen("dashboard", function (container, params) {
                       <th class="pb-2">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-neutral-100">
                     ${noShowAppts.slice(0, 3).map(appt => {
                       const patient = getPatientById(appt.patientId);
                       return `
                         <tr class="hover:bg-amber-50">
-                          <td class="py-2.5 text-sm text-slate-700" onclick="navigateToPatientThread('${appt.patientId}')">${formatPastDate(appt.date)}</td>
+                          <td class="py-2.5 text-sm text-neutral-700" onclick="navigateToPatientThread('${appt.patientId}')">${formatPastDate(appt.date)}</td>
                           <td class="py-2.5" onclick="navigateToPatientThread('${appt.patientId}')">
-                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-sky-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
+                            <a onclick="event.stopPropagation(); openPatientSummaryModal('${appt.patientId}')" class="text-sm text-primary-700 hover:underline cursor-pointer font-medium">${patient.firstName} ${patient.lastName}</a>
                           </td>
                           <td class="py-2.5" onclick="navigateToPatientThread('${appt.patientId}')">
                             <span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">${appt.type}</span>
                           </td>
-                          <td class="py-2.5 text-xs text-slate-500" onclick="navigateToPatientThread('${appt.patientId}')">${appt.provider}</td>
+                          <td class="py-2.5 text-xs text-neutral-500" onclick="navigateToPatientThread('${appt.patientId}')">${appt.provider}</td>
                           <td class="py-2.5 text-right">
                             <div class="flex items-center justify-end gap-0.5">
-                              <button onclick="event.stopPropagation(); openApptSummaryModalForAppointment('${appt.id}')" class="p-1.5 rounded hover:bg-slate-100" title="Schedule new appointment">
-                                <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                              <button onclick="event.stopPropagation(); openApptSummaryModalForAppointment('${appt.id}')" class="p-1.5 rounded hover:bg-neutral-100" title="Schedule new appointment">
+                                <i data-lucide="calendar" class="w-4 h-4 text-neutral-500"></i>
                               </button>
-                              <button onclick="event.stopPropagation(); dismissNoShow('${appt.id}')" class="p-1.5 rounded hover:bg-slate-100" title="Dismiss from list">
-                                <i data-lucide="eye-off" class="w-4 h-4 text-slate-500"></i>
+                              <button onclick="event.stopPropagation(); dismissNoShow('${appt.id}')" class="p-1.5 rounded hover:bg-neutral-100" title="Dismiss from list">
+                                <i data-lucide="eye-off" class="w-4 h-4 text-neutral-500"></i>
                               </button>
                             </div>
                           </td>
@@ -424,9 +424,9 @@ router.registerScreen("dashboard", function (container, params) {
                     }).join("")}
                   </tbody>
                 </table>
-                ${noShowAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'no-show'})" class="text-sm text-sky-700 hover:underline cursor-pointer mt-2 inline-block">See all (${noShowAppts.length}) →</a>` : ''}
+                ${noShowAppts.length > 3 ? `<a onclick="router.navigateTo('inbox', {filter: 'no-show'})" class="text-sm text-primary-700 hover:underline cursor-pointer mt-2 inline-block">See all (${noShowAppts.length}) →</a>` : ''}
               ` : `
-                <p class="text-sm text-slate-400">No no-shows on record.</p>
+                <p class="text-sm text-neutral-400">No no-shows on record.</p>
               `}
             </div>
           </div>
@@ -538,7 +538,7 @@ function renderAppointmentSummaryModal(appt, patient) {
               <div class="asm-reschedule-dropdown-header">Reschedule Appointment</div>
               
               <!-- Blue info box -->
-              <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800 mx-4 mt-3">
+              <div class="bg-primary-50 border border-primary-200 rounded-lg px-4 py-3 text-sm text-primary-800 mx-4 mt-3">
                 <strong>Prototype Note</strong>   In the full product, clicking the Reschedule button will navigate the user to the Appointments page. For prototyping purposes you can reschedule the appointment using the New Date and New Time fields below.
               </div>
               

@@ -43,25 +43,28 @@ function buildThreadRow(thread, activeThreadId) {
   const time = lastMsg ? formatTimestamp(lastMsg.timestamp) : '';
   const isChecked = selectedThreads.has(thread.id);
   return `
-    <div data-thread-id='${thread.id}' class='flex items-start gap-2 px-3 py-3 border-b border-slate-100 ${isActive ? 'border-l-4 border-l-sky-500 bg-sky-50 hover:bg-sky-100' : 'hover:bg-slate-50'}'>
+    <div data-thread-id='${thread.id}' class='relative flex items-start gap-2 px-3 py-3 border-b border-neutral-100 transition-colors ${isActive ? 'bg-primary-50 hover:bg-primary-100 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-primary-600' : 'hover:bg-neutral-50'}'>
       <input type='checkbox' ${isChecked ? 'checked' : ''}
         onclick='event.stopPropagation(); toggleThreadSelection("${thread.id}");'
-        class='mt-1 w-3.5 h-3.5 rounded border-slate-300 text-sky-600 shrink-0 cursor-pointer'>
-      <button onclick='event.stopPropagation(); toggleThreadStar("${thread.id}")' class='mt-1 pt-0 px-0.5 pb-0.5 rounded shrink-0 hover:bg-slate-200' title='Star'>
-        <i data-lucide='star' class='w-3.5 h-3.5 ${thread.starred ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}'></i>
+        class='mt-1 w-3.5 h-3.5 rounded border-neutral-300 shrink-0 cursor-pointer'>
+      <button onclick='event.stopPropagation(); toggleThreadStar("${thread.id}")' class='mt-0.5 p-0.5 rounded-md shrink-0 hover:bg-neutral-200' title='Star'>
+        <i data-lucide='star' class='w-3.5 h-3.5 ${thread.starred ? 'text-amber-400 fill-amber-400' : 'text-neutral-300'}'></i>
       </button>
       <div onclick='navigateToThreadWithControllerUpdate("${thread.id}")' class='flex items-start gap-2 flex-1 cursor-pointer min-w-0'>
         <div class='flex-1 min-w-0'>
-          <span class='text-sm ${thread.unread ? 'font-bold text-slate-900' : 'font-medium text-slate-700'} truncate block'>${patient.firstName} ${patient.lastName}</span>
-          <div class='text-xs text-slate-400 truncate mt-0.5'>${preview}</div>
-          <div class='text-[11px] text-slate-400 mt-0.5'>${time}</div>
+          <div class='flex items-center gap-1.5 min-w-0'>
+            ${thread.unread ? "<span class='w-2 h-2 rounded-full bg-primary-500 shrink-0'></span>" : ''}
+            <span class='text-sm ${thread.unread ? 'font-semibold text-ink' : 'font-medium text-neutral-700'} truncate'>${patient.firstName} ${patient.lastName}</span>
+          </div>
+          <div class='text-xs ${thread.unread ? 'text-neutral-600' : 'text-neutral-500'} truncate mt-0.5'>${preview}</div>
+          <div class='text-[11px] text-neutral-400 mt-1'>${time}</div>
         </div>
         <div class='flex flex-col items-center gap-1 shrink-0 pt-1'>
           ${!thread.unread && !isActive
-            ? `<button onclick="event.stopPropagation(); markThreadUnread('${thread.id}')" class="p-0.5 rounded hover:bg-slate-200" title="Mark as unread"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-300 hover:text-slate-500"></i></button>`
+            ? `<button onclick="event.stopPropagation(); markThreadUnread('${thread.id}')" class="p-0.5 rounded-md hover:bg-neutral-200" title="Mark as unread"><i data-lucide="mail" class="w-3.5 h-3.5 text-neutral-300 hover:text-neutral-500"></i></button>`
             : ''
           }
-          ${isThreadFailed(thread) ? '<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-red-500"></i>' : ''}
+          ${isThreadFailed(thread) ? '<i data-lucide="circle-alert" class="w-3.5 h-3.5 text-red-500"></i>' : ''}
         </div>
       </div>
     </div>
@@ -90,35 +93,35 @@ function renderThreadList(container, params) {
   const sorted = inboxSort === 'oldest' ? [...filtered].reverse() : filtered;
 
   return `
-    <div class="w-80 border-r border-slate-200 bg-white flex flex-col h-full shrink-0">
+    <div class="w-80 border-r border-neutral-200 bg-white flex flex-col h-full shrink-0">
       <!-- Row 1: Title + action icons -->
-      <div class="flex items-center justify-between px-3 py-2.5 border-b border-slate-200">
-        <span class="font-semibold text-slate-900 text-sm">Messages</span>
-        <div class="flex items-center gap-0.5">
-          <button onclick="openBlastModal()" class="p-1.5 rounded hover:bg-slate-100" title="Clinic Blast">
-            <i data-lucide="radio" class="w-4 h-4 text-slate-500"></i>
+      <div class="flex items-center justify-between px-4 h-14 border-b border-neutral-200 shrink-0">
+        <span class="font-semibold text-ink text-base">Messages</span>
+        <div class="flex items-center gap-1">
+          <button onclick="openBlastModal()" class="btn-icon" title="Clinic Blast">
+            <i data-lucide="radio" class="w-4 h-4"></i>
           </button>
-          <button onclick="openNewMessageModal()" class="p-1.5 rounded hover:bg-slate-100" title="New Message">
-            <i data-lucide="square-pen" class="w-4 h-4 text-slate-500"></i>
+          <button onclick="openNewMessageModal()" class="btn btn-primary btn-sm" title="New Message">
+            <i data-lucide="square-pen" class="w-3.5 h-3.5"></i> New
           </button>
         </div>
       </div>
       <!-- Row 2: Search -->
-      <div class="px-3 py-2 border-b border-slate-100">
+      <div class="px-3 pt-3 pb-2">
         <div class="relative">
-          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <i data-lucide="search" class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"></i>
           <input id="inbox-search-input" type="text" placeholder="Search patient" value="${inboxSearch}"
             oninput="inboxSearch = this.value; document.getElementById('inbox-search-clear').classList.toggle('hidden', !this.value); updateThreadListOnly();"
-            class="w-full pl-8 pr-8 py-2 border border-slate-200 rounded text-sm focus:outline-none focus:border-sky-500">
+            class="input pl-8 pr-8">
           <button id="inbox-search-clear" onclick="inboxSearch = ''; document.getElementById('inbox-search-input').value = ''; this.classList.add('hidden'); updateThreadListOnly();"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 ${inboxSearch ? '' : 'hidden'}">
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 ${inboxSearch ? '' : 'hidden'}">
             <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
       <!-- Row 3: Sort -->
-      <div class="flex items-center justify-end px-3 py-1.5 border-b border-slate-100">
-        <button onclick="inboxSort = inboxSort === 'newest' ? 'oldest' : 'newest'; document.getElementById('inbox-sort-label').textContent = inboxSort === 'newest' ? 'Newest' : 'Oldest'; updateThreadListOnly();" class="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700">
+      <div class="flex items-center justify-end px-3 pb-1.5">
+        <button onclick="inboxSort = inboxSort === 'newest' ? 'oldest' : 'newest'; document.getElementById('inbox-sort-label').textContent = inboxSort === 'newest' ? 'Newest' : 'Oldest'; updateThreadListOnly();" class="flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-ink rounded-md px-1.5 py-1 hover:bg-neutral-100">
           <i data-lucide="arrow-up-down" class="w-3 h-3"></i>
           <span id="inbox-sort-label">${inboxSort === 'newest' ? 'Newest' : 'Oldest'}</span>
         </button>
@@ -130,40 +133,41 @@ function renderThreadList(container, params) {
         const hasSelection = selectedThreads.size > 0;
         if (hasSelection) {
           return `
-            <div class="flex items-center gap-1 px-3 h-10 border-b border-slate-200 bg-slate-50 shrink-0">
+            <div class="flex items-center gap-2 px-3 h-10 border-y border-neutral-200 bg-primary-50 shrink-0">
               <input type="checkbox" checked onclick="selectedThreads.clear(); router.rerenderCurrentScreen();"
-                class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 cursor-pointer shrink-0">
-              <span class="text-xs text-slate-500">${selectedThreads.size} selected</span>
+                class="w-3.5 h-3.5 rounded border-neutral-300 cursor-pointer shrink-0">
+              <span class="text-xs font-medium text-primary-700">${selectedThreads.size} selected</span>
               <div class="ml-auto flex items-center gap-0.5">
                 ${inboxFilter === 'archived'
-                  ? `<button onclick="bulkUnarchive()" title="Unarchive" class="p-1.5 rounded hover:bg-slate-200"><i data-lucide="archive-restore" class="w-4 h-4 text-slate-500"></i></button>`
-                  : `<button onclick="bulkArchive()" title="Archive" class="p-1.5 rounded hover:bg-slate-200"><i data-lucide="archive" class="w-4 h-4 text-slate-500"></i></button>`
+                  ? `<button onclick="bulkUnarchive()" title="Unarchive" class="btn-icon"><i data-lucide="archive-restore" class="w-4 h-4"></i></button>`
+                  : `<button onclick="bulkArchive()" title="Archive" class="btn-icon"><i data-lucide="archive" class="w-4 h-4"></i></button>`
                 }
-                <button onclick="bulkToggleStar()" title="Star / Unstar" class="p-1.5 rounded hover:bg-slate-200">
-                  <i data-lucide="star" class="w-4 h-4 text-slate-500"></i>
+                <button onclick="bulkToggleStar()" title="Star / Unstar" class="btn-icon">
+                  <i data-lucide="star" class="w-4 h-4"></i>
                 </button>
-                <button onclick="bulkMarkRead()" title="Mark as read" class="p-1.5 rounded hover:bg-slate-200">
-                  <i data-lucide="mail-open" class="w-4 h-4 text-slate-500"></i>
+                <button onclick="bulkMarkRead()" title="Mark as read" class="btn-icon">
+                  <i data-lucide="mail-open" class="w-4 h-4"></i>
                 </button>
-                <button onclick="bulkMarkUnread()" title="Mark as unread" class="p-1.5 rounded hover:bg-slate-200">
-                  <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+                <button onclick="bulkMarkUnread()" title="Mark as unread" class="btn-icon">
+                  <i data-lucide="mail" class="w-4 h-4"></i>
                 </button>
-                <button onclick="selectedThreads.clear(); router.rerenderCurrentScreen();" title="Clear selection" class="p-1 rounded hover:bg-slate-200">
-                  <i data-lucide="x" class="w-3.5 h-3.5 text-slate-400"></i>
+                <button onclick="selectedThreads.clear(); router.rerenderCurrentScreen();" title="Clear selection" class="btn-icon">
+                  <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>`;
         } else {
           return `
-            <div class="flex items-center px-3 h-10 border-b border-slate-200 shrink-0">
+            <div class="flex items-center gap-2 px-3 h-10 border-y border-neutral-200 shrink-0">
               <input type="checkbox" ${allSelected ? 'checked' : ''} onclick="[${allIds}].forEach(id => selectedThreads.add(id)); router.rerenderCurrentScreen();"
-                class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 cursor-pointer" title="Select all">
+                class="w-3.5 h-3.5 rounded border-neutral-300 cursor-pointer" title="Select all">
+              <span class="text-xs text-neutral-500">Select all</span>
             </div>`;
         }
       })()}
       <!-- Thread rows -->
       <div id="thread-list-rows" class="flex-1 overflow-auto">
-        ${sorted.length === 0 ? '<p class="p-4 text-sm text-slate-400">No threads found.</p>' : ''}
+        ${sorted.length === 0 ? '<p class="p-6 text-sm text-neutral-400 text-center">No threads found.</p>' : ''}
         ${buildThreadRows(sorted, activeThreadId)}
       </div>
     </div>
@@ -183,7 +187,7 @@ function updateThreadListOnly() {
            patient.phone.includes(term);
   });
   const sorted = inboxSort === 'oldest' ? [...filtered].reverse() : filtered;
-  container.innerHTML = (sorted.length === 0 ? '<p class="p-4 text-sm text-slate-400">No threads found.</p>' : '') +
+  container.innerHTML = (sorted.length === 0 ? '<p class="p-6 text-sm text-neutral-400 text-center">No threads found.</p>' : '') +
     buildThreadRows(sorted, activeThreadId);
   if (typeof lucide !== "undefined") lucide.createIcons();
 }
@@ -220,7 +224,7 @@ function updateThreadSearch(val, threadId) {
 function highlightMatch(text, term) {
   if (!term) return text;
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="bg-yellow-200 rounded px-0.5">$1</mark>');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="bg-amber-200 text-ink rounded px-0.5">$1</mark>');
 }
 
 function getChatFilterDateBounds() {
@@ -266,45 +270,45 @@ function buildChatHtml(messages, searchTerm) {
     let dateSep = "";
     if (msgDate !== lastDate) {
       lastDate = msgDate;
-      dateSep = `<div class="flex items-center my-4"><div class="flex-1 border-t border-slate-200"></div><span class="px-3 text-xs text-slate-400">${msgDate}</span><div class="flex-1 border-t border-slate-200"></div></div>`;
+      dateSep = `<div class="flex items-center justify-center my-5"><span class="px-3 py-1 rounded-full bg-white border border-neutral-200 text-[11px] font-medium text-neutral-500">${msgDate}</span></div>`;
     }
     const isOutbound = msg.direction === "outbound";
     const isFailed = msg.status === "failed";
     const isStaffMessage = msg.messageEvent === "INDIVIDUAL_MESSAGE";
     const time = new Date(msg.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     const channelBadge = msg.channel === "sms"
-      ? '<span class="bg-sky-100 text-sky-700 text-[10px] px-1.5 py-0.5 rounded-full">SMS</span>'
-      : '<span class="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.5 rounded-full">Email</span>';
+      ? '<span class="bg-primary-50 text-primary-700 text-[10px] font-medium px-1.5 py-0.5 rounded-full">SMS</span>'
+      : '<span class="bg-neutral-100 text-neutral-600 text-[10px] font-medium px-1.5 py-0.5 rounded-full">Email</span>';
     const statusIcon = msg.status === "delivered" ? "✓✓" : msg.status === "sent" ? "✓" : "❌";
-    const staffLabel = msg.staffMember ? `<span class="text-[10px] text-slate-400">— ${msg.staffMember}</span>` : "";
+    const staffLabel = msg.staffMember ? `<span class="text-[10px] text-neutral-400">— ${msg.staffMember}</span>` : "";
     const bodyHtml = highlightMatch(msg.body, searchTerm);
     const outboundBubbleClass = isFailed
-      ? 'bg-red-50 border-2 border-red-300 text-slate-800'
+      ? 'bg-red-50 border border-red-300 text-ink'
       : isStaffMessage
-        ? 'bg-sky-600 text-white'
-        : 'bg-white border border-sky-400 text-slate-700';
+        ? 'bg-primary-600 text-white'
+        : 'bg-primary-50 border border-primary-200 text-ink';
     const bubble = isOutbound ? `
       <div class="flex flex-col items-start max-w-[75%]">
-        <div class="rounded-lg px-4 py-2 text-sm ${outboundBubbleClass}">${bodyHtml}</div>
-        <div class="flex items-center gap-2 mt-1 ${isFailed ? 'w-full' : ''}">
-          <span class="text-[10px] text-slate-400">${time}</span>
+        <div class="rounded-2xl rounded-bl-md px-4 py-2.5 text-sm leading-relaxed ${outboundBubbleClass}">${bodyHtml}</div>
+        <div class="flex items-center gap-2 mt-1.5 ${isFailed ? 'w-full' : ''}">
+          <span class="text-[10px] text-neutral-400">${time}</span>
           ${channelBadge}
           ${isFailed ? `
             <div class="ml-auto flex items-center gap-1.5">
-              <span class="text-[10px] font-medium text-red-500">Failed to deliver</span>
-              <button onclick="resendMessage('${msg.id}')" class="h-6 flex items-center text-[10px] font-medium text-red-600 border border-red-300 bg-white rounded px-1.5 hover:bg-red-50">Resend</button>
+              <span class="text-[10px] font-medium text-red-600">Failed to deliver</span>
+              <button onclick="resendMessage('${msg.id}')" class="h-6 flex items-center gap-1 text-[11px] font-semibold text-red-600 border border-red-200 bg-white rounded-md px-2 hover:bg-red-50"><i data-lucide="rotate-cw" class="w-3 h-3"></i>Resend</button>
             </div>
           ` : `
-            <span class="text-[10px] text-slate-400">${statusIcon}</span>
+            <span class="text-[10px] ${msg.status === 'delivered' ? 'text-primary-500' : 'text-neutral-400'}">${statusIcon}</span>
             ${staffLabel}
           `}
         </div>
       </div>
     ` : `
       <div class="flex flex-col items-end max-w-[75%] ml-auto">
-        <div class="rounded-lg px-4 py-2 text-sm bg-slate-100 text-slate-800">${bodyHtml}</div>
-        <div class="flex items-center gap-2 mt-1">
-          <span class="text-[10px] text-slate-400">${time}</span>
+        <div class="rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed bg-white border border-neutral-200 text-ink shadow-card">${bodyHtml}</div>
+        <div class="flex items-center gap-2 mt-1.5">
+          <span class="text-[10px] text-neutral-400">${time}</span>
           ${channelBadge}
         </div>
       </div>
@@ -317,7 +321,7 @@ function buildChatHtml(messages, searchTerm) {
     : hasActiveFilters
       ? 'No messages match the active filters.'
       : 'No messages.';
-  return rows || `<p class="text-sm text-slate-400 text-center mt-8">${emptyMsg}</p>`;
+  return rows || `<p class="text-sm text-neutral-400 text-center mt-8">${emptyMsg}</p>`;
 }
 
 // ─── Chat Message Filters ────────────────────────────────────────────────────────
@@ -325,10 +329,10 @@ function buildChatHtml(messages, searchTerm) {
 function buildChatFilterChipsHtml(threadId) {
   const chips = [];
   if (chatFilterChannels.includes('sms')) {
-    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-700">SMS <button onclick="clearSingleChatFilter('sms','${threadId}')" class="hover:text-sky-900 leading-none">&times;</button></span>`);
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700">SMS <button onclick="clearSingleChatFilter('sms','${threadId}')" class="hover:text-primary-900 leading-none">&times;</button></span>`);
   }
   if (chatFilterChannels.includes('email')) {
-    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">Email <button onclick="clearSingleChatFilter('email','${threadId}')" class="hover:text-indigo-900 leading-none">&times;</button></span>`);
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700">Email <button onclick="clearSingleChatFilter('email','${threadId}')" class="hover:text-primary-900 leading-none">&times;</button></span>`);
   }
   if (chatFilterDatePreset !== 'any') {
     let label = '';
@@ -340,10 +344,10 @@ function buildChatFilterChipsHtml(threadId) {
       const t = chatFilterDateTo || '…';
       label = `${f} → ${t}`;
     }
-    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">${label} <button onclick="clearSingleChatFilter('date','${threadId}')" class="hover:text-slate-900 leading-none">&times;</button></span>`);
+    chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700">${label} <button onclick="clearSingleChatFilter('date','${threadId}')" class="hover:text-primary-900 leading-none">&times;</button></span>`);
   }
   if (chips.length === 0) return '';
-  return `<div class="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b border-slate-100 bg-white">${chips.join('')}<button onclick="clearChatFilters('${threadId}')" class="ml-auto text-xs text-slate-400 hover:text-slate-600 underline whitespace-nowrap">Clear all</button></div>`;
+  return `<div class="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b border-neutral-200 bg-white">${chips.join('')}<button onclick="clearChatFilters('${threadId}')" class="ml-auto btn-tertiary btn btn-sm">Clear all</button></div>`;
 }
 
 function openChatFilterDropdown(threadId, triggerEl) {
@@ -363,59 +367,59 @@ function openChatFilterDropdown(threadId, triggerEl) {
 
   const dropdown = document.createElement('div');
   dropdown.id = 'chat-filter-dropdown';
-  dropdown.className = 'fixed z-[500] bg-white border border-slate-200 rounded-lg shadow-xl w-72';
+  dropdown.className = 'fixed z-[500] bg-white border border-neutral-200 rounded-xl shadow-pop w-72';
   dropdown.style.top = (rect.bottom + 6) + 'px';
   dropdown.style.right = (window.innerWidth - rect.right) + 'px';
 
   dropdown.innerHTML = `
-    <div class="px-4 pt-4 pb-3 border-b border-slate-100">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Message Type</p>
+    <div class="px-4 pt-4 pb-3 border-b border-neutral-100">
+      <p class="section-label mb-2.5">Message Type</p>
       <div class="flex flex-col gap-1.5">
-        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
           <input type="checkbox" id="cf-ch-sms" ${chatFilterPending.channels.includes('sms') ? 'checked' : ''}
             onchange="chatFilterPending.channels = [...(document.getElementById('cf-ch-sms').checked ? ['sms'] : []), ...(document.getElementById('cf-ch-email').checked ? ['email'] : [])]"
-            class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+            class="w-4 h-4 rounded border-neutral-300">
           SMS
         </label>
-        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
           <input type="checkbox" id="cf-ch-email" ${chatFilterPending.channels.includes('email') ? 'checked' : ''}
             onchange="chatFilterPending.channels = [...(document.getElementById('cf-ch-sms').checked ? ['sms'] : []), ...(document.getElementById('cf-ch-email').checked ? ['email'] : [])]"
-            class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+            class="w-4 h-4 rounded border-neutral-300">
           Email
         </label>
       </div>
     </div>
-    <div class="px-4 pt-3 pb-3 border-b border-slate-100">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Date Range</p>
+    <div class="px-4 pt-3 pb-3 border-b border-neutral-100">
+      <p class="section-label mb-2.5">Date Range</p>
       <div class="flex flex-col gap-1.5">
         ${['any','7d','30d','90d','custom'].map(preset => {
           const labels = { any: 'Any time', '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', custom: 'Custom range…' };
-          return `<label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          return `<label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
             <input type="radio" name="cf-date-preset" value="${preset}" ${chatFilterPending.datePreset === preset ? 'checked' : ''}
               onchange="chatFilterPending.datePreset = '${preset}'; document.getElementById('cf-custom-range').classList.toggle('hidden', '${preset}' !== 'custom')"
-              class="w-4 h-4 accent-sky-600">
+              class="w-4 h-4">
             ${labels[preset]}
           </label>`;
         }).join('')}
         <div id="cf-custom-range" class="${chatFilterPending.datePreset === 'custom' ? '' : 'hidden'} mt-1.5 flex flex-col gap-2">
           <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-500 w-8 shrink-0">From</label>
+            <label class="text-xs text-neutral-500 w-8 shrink-0">From</label>
             <input type="date" id="cf-date-from" value="${chatFilterPending.dateFrom}"
               oninput="chatFilterPending.dateFrom = this.value"
-              class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-sky-400">
+              class="input input-sm flex-1 px-2">
           </div>
           <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-500 w-8 shrink-0">To</label>
+            <label class="text-xs text-neutral-500 w-8 shrink-0">To</label>
             <input type="date" id="cf-date-to" value="${chatFilterPending.dateTo}"
               oninput="chatFilterPending.dateTo = this.value"
-              class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-sky-400">
+              class="input input-sm flex-1 px-2">
           </div>
         </div>
       </div>
     </div>
     <div class="flex items-center justify-between px-4 py-3">
-      <button onclick="clearChatFilters('${threadId}')" class="text-xs text-slate-500 hover:text-slate-700 underline">Clear all</button>
-      <button onclick="applyChatFilters('${threadId}')" class="px-4 py-1.5 text-xs font-medium bg-sky-600 text-white rounded hover:bg-sky-700">Apply</button>
+      <button onclick="clearChatFilters('${threadId}')" class="btn btn-tertiary btn-sm">Clear all</button>
+      <button onclick="applyChatFilters('${threadId}')" class="btn btn-primary btn-sm">Apply</button>
     </div>
   `;
 
@@ -447,7 +451,7 @@ function applyChatFilters(threadId) {
   if (filterBtn) {
     const icon = filterBtn.querySelector('i[data-lucide]');
     const isActive = chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any';
-    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-sky-600' : 'text-slate-400'}`;
+    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-primary-600' : 'text-neutral-500'}`;
     if (typeof lucide !== "undefined") lucide.createIcons();
   }
 }
@@ -473,7 +477,7 @@ function clearChatFilters(threadId) {
   const filterBtn = document.getElementById('chat-filter-btn');
   if (filterBtn) {
     const icon = filterBtn.querySelector('i[data-lucide]');
-    if (icon) icon.className = 'w-4 h-4 text-slate-400';
+    if (icon) icon.className = 'w-4 h-4 text-neutral-500';
     if (typeof lucide !== "undefined") lucide.createIcons();
   }
 }
@@ -508,14 +512,14 @@ function clearSingleChatFilter(type, threadId) {
   if (filterBtn) {
     const icon = filterBtn.querySelector('i[data-lucide]');
     const isActive = chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any';
-    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-sky-600' : 'text-slate-400'}`;
+    if (icon) icon.className = `w-4 h-4 ${isActive ? 'text-primary-600' : 'text-neutral-500'}`;
     if (typeof lucide !== "undefined") lucide.createIcons();
   }
 }
 
 function renderDrilldown(threadId) {
   const thread = getThreadById(threadId);
-  if (!thread) return '<div class="flex-1 flex items-center justify-center text-slate-400">Thread not found</div>';
+  if (!thread) return '<div class="flex-1 flex items-center justify-center text-neutral-400">Thread not found</div>';
 
   const patient = getPatientById(thread.patientId);
   const messages = getMessagesForThread(threadId);
@@ -523,15 +527,16 @@ function renderDrilldown(threadId) {
 
   // Status badge helper
   function apptBadge(state) {
-    const colors = {
-      Confirmed: "bg-green-100 text-green-700",
-      "Not Confirmed": "bg-amber-100 text-amber-700",
-      Cancelled: "bg-red-100 text-red-700",
-      Reschedule: "bg-purple-100 text-purple-700",
-      Completed: "bg-blue-100 text-blue-700",
-      "No-Show": "bg-orange-100 text-orange-700"
+    const styles = {
+      Confirmed:       ["pill-success", "check"],
+      Completed:       ["pill-success", "circle-check"],
+      "Not Confirmed": ["pill-warning", "clock"],
+      Reschedule:      ["pill-warning", "calendar-clock"],
+      Cancelled:       ["pill-danger",  "x"],
+      "No-Show":       ["pill-danger",  "user-x"]
     };
-    return `<span class="text-xs px-2 py-0.5 rounded-full ${colors[state] || 'bg-slate-100 text-slate-600'}">${state}</span>`;
+    const [cls, icon] = styles[state] || ["pill-neutral", "circle-dashed"];
+    return `<span class="pill ${cls}"><i data-lucide="${icon}" class="w-3 h-3"></i>${state}</span>`;
   }
 
   // Reset thread search and filters when opening a new thread
@@ -556,30 +561,31 @@ function renderDrilldown(threadId) {
 
   return `
     <!-- Center: Chat -->
-    <div class="flex-1 flex flex-col h-full min-w-0">
+    <div class="@container flex-1 flex flex-col h-full min-w-0 overflow-hidden">
       <!-- Header -->
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white shrink-0">
-        <div class="flex items-center gap-3">
-          <span class="font-semibold text-slate-900">${patient.firstName} ${patient.lastName}</span>
+      <div class="flex items-center justify-between gap-3 px-4 h-14 border-b border-neutral-200 bg-white shrink-0">
+        <div class="flex items-center gap-3 min-w-[4rem] shrink">
+          <div class="w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-xs font-semibold shrink-0">${patient.firstName[0]}${patient.lastName[0]}</div>
+          <span class="font-semibold text-base text-ink truncate">${patient.firstName} ${patient.lastName}</span>
         </div>
-        <div class="flex items-center gap-2">
-          <div class="relative">
-            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <div class="flex items-center gap-1 min-w-0">
+          <div class="relative min-w-0 shrink hidden @md:block">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"></i>
             <input id="thread-search-input" type="text" placeholder="Search messages…" value="${threadSearch}"
               oninput="updateThreadSearch(this.value, '${threadId}')"
-              class="pl-7 pr-7 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:border-sky-400 w-44">
-            <button id="thread-search-clear" onclick="updateThreadSearch('', '${threadId}'); document.getElementById('thread-search-input').value = '';" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 ${threadSearch ? '' : 'hidden'}">
+              class="input input-sm pl-8 pr-7 w-48 min-w-0 mr-1">
+            <button id="thread-search-clear" onclick="updateThreadSearch('', '${threadId}'); document.getElementById('thread-search-input').value = '';" class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 ${threadSearch ? '' : 'hidden'}">
               <i data-lucide="x" class="w-3 h-3"></i>
             </button>
           </div>
-          <button id="chat-filter-btn" onclick="event.stopPropagation(); openChatFilterDropdown('${threadId}', this)" class="p-1.5 rounded hover:bg-slate-100 relative" title="Filter messages">
-            <i data-lucide="list-filter" class="w-4 h-4 ${(chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any') ? 'text-sky-600' : 'text-slate-400'}"></i>
+          <button id="chat-filter-btn" onclick="event.stopPropagation(); openChatFilterDropdown('${threadId}', this)" class="btn-icon relative shrink-0" title="Filter messages">
+            <i data-lucide="list-filter" class="w-4 h-4 ${(chatFilterChannels.length > 0 || chatFilterDatePreset !== 'any') ? 'text-primary-600' : 'text-neutral-400'}"></i>
           </button>
-          <button onclick="toggleThreadStar('${thread.id}')" class="p-1.5 rounded hover:bg-slate-100" title="Star">
-            <i data-lucide="star" class="w-4 h-4 ${thread.starred ? 'text-amber-400 fill-amber-400' : 'text-slate-400'}"></i>
+          <button onclick="toggleThreadStar('${thread.id}')" class="btn-icon" title="Star">
+            <i data-lucide="star" class="w-4 h-4 ${thread.starred ? 'text-amber-400 fill-amber-400' : ''}"></i>
           </button>
-          <button onclick="toggleThreadArchive('${thread.id}')" class="p-1.5 rounded hover:bg-slate-100" title="${thread.archived ? 'Unarchive' : 'Archive'}">
-            <i data-lucide="${thread.archived ? 'archive-restore' : 'archive'}" class="w-4 h-4 text-slate-400"></i>
+          <button onclick="toggleThreadArchive('${thread.id}')" class="btn-icon" title="${thread.archived ? 'Unarchive' : 'Archive'}">
+            <i data-lucide="${thread.archived ? 'archive-restore' : 'archive'}" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
@@ -588,84 +594,84 @@ function renderDrilldown(threadId) {
         ${buildChatFilterChipsHtml(threadId)}
       </div>
       <!-- Messages -->
-      <div id="chat-messages" class="flex-1 overflow-auto px-4 py-4">
+      <div id="chat-messages" class="flex-1 overflow-auto px-6 py-4 bg-neutral-50">
         ${chatHtml}
       </div>
       <!-- Compose -->
-      <div class="border-t border-slate-200 bg-white px-4 py-3 shrink-0">
-        ${patient.consent.carrierStop && !patient.consent.email ? '<div class="text-xs text-red-500 font-medium mb-2">⚠️ This patient has opted out via carrier STOP and has no email on file. No messages can be sent.</div>' : ''}
-        ${patient.consent.carrierStop && patient.consent.email ? '<div class="text-xs text-amber-600 font-medium mb-2">⚠️ SMS opted out via carrier STOP — message will be sent via Email.</div>' : ''}
-        ${!patient.consent.sms && !patient.consent.carrierStop && patient.consent.email ? '<div class="text-xs text-sky-600 font-medium mb-2">📧 This patient receives communications via Email only.</div>' : ''}
+      <div class="border-t border-neutral-200 bg-white px-4 py-3 shrink-0">
+        ${patient.consent.carrierStop && !patient.consent.email ? '<div class="flex items-center gap-2 text-xs text-red-700 font-medium mb-2.5 px-3 py-2 rounded-lg bg-red-50 border border-red-100"><i data-lucide="ban" class="w-3.5 h-3.5 shrink-0"></i>This patient has opted out via carrier STOP and has no email on file. No messages can be sent.</div>' : ''}
+        ${patient.consent.carrierStop && patient.consent.email ? '<div class="flex items-center gap-2 text-xs text-amber-800 font-medium mb-2.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-100"><i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0"></i>SMS opted out via carrier STOP — message will be sent via Email.</div>' : ''}
+        ${!patient.consent.sms && !patient.consent.carrierStop && patient.consent.email ? '<div class="flex items-center gap-2 text-xs text-primary-700 font-medium mb-2.5 px-3 py-2 rounded-lg bg-primary-50 border border-primary-100"><i data-lucide="mail" class="w-3.5 h-3.5 shrink-0"></i>This patient receives communications via Email only.</div>' : ''}
         <div class="flex gap-2">
-          <div class="relative">
-            <button onclick="toggleTemplatedDropdown(event)" class="flex items-center gap-1.5 border border-slate-300 text-slate-600 rounded px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Templated Responses <i data-lucide="chevron-down" class="w-4 h-4 shrink-0"></i></button>
-            <div id="templated-dropdown" class="hidden absolute bottom-full left-0 mb-1 w-64 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 max-h-48 overflow-auto">
+          <div class="relative shrink-0">
+            <button onclick="toggleTemplatedDropdown(event)" class="btn btn-secondary px-3" title="Templated responses"><i data-lucide="message-square-text" class="w-4 h-4 text-neutral-500"></i><span class="hidden 2xl:inline">Templates</span><i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-neutral-400"></i></button>
+            <div id="templated-dropdown" class="hidden absolute bottom-full left-0 mb-1.5 w-72 menu z-50 max-h-60 overflow-auto">
               ${AppState.templatedResponses.map(tr => `
-                <div onclick="insertTemplatedResponse('${tr.id}')" class="px-3 py-2 text-sm hover:bg-sky-50 cursor-pointer">
-                  <div class="font-medium text-slate-700">${tr.title}</div>
-                  <div class="text-xs text-slate-400 truncate">${tr.body.slice(0, 50)}…</div>
+                <div onclick="insertTemplatedResponse('${tr.id}')" class="menu-item flex-col items-start gap-0.5">
+                  <div class="font-medium text-ink">${tr.title}</div>
+                  <div class="text-xs text-neutral-500 truncate w-full">${tr.body.slice(0, 50)}…</div>
                 </div>
               `).join("")}
             </div>
           </div>
           <input id="compose-input" type="text" placeholder="Type a message..." 
-            class="flex-1 border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"
+            class="input flex-1 min-w-0"
             onkeydown="if(event.key==='Enter') sendMessage('${thread.id}', '${patient.id}')">
-          <button onclick="sendMessage('${thread.id}', '${patient.id}')" class="bg-sky-600 text-white rounded px-4 py-2 text-sm font-medium hover:bg-sky-700">Send</button>
+          <button onclick="sendMessage('${thread.id}', '${patient.id}')" class="btn btn-primary shrink-0">Send <i data-lucide="send-horizontal" class="w-4 h-4"></i></button>
         </div>
       </div>
     </div>
     <!-- Right: Patient Context -->
-    <div class="w-80 border-l border-slate-200 bg-white flex flex-col h-full shrink-0">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white shrink-0">
-        <span class="font-semibold text-slate-900 text-sm">Patient</span>
-        <div class="w-[52px] h-7"></div>
+    <div class="w-80 border-l border-neutral-200 bg-white flex flex-col h-full shrink-0">
+      <div class="flex items-center justify-between px-4 h-14 border-b border-neutral-200 bg-white shrink-0">
+        <span class="font-semibold text-ink text-base">Patient</span>
       </div>
       <div class="flex-1 overflow-auto p-4">
-      <div class="flex items-center gap-1.5">
-        <button onclick="openPatientSummaryModal('${patient.id}')" class="text-base font-medium text-sky-700 hover:text-sky-900 hover:underline">${patient.firstName} ${patient.lastName}</button>
-        <i data-lucide="external-link" class="w-3 h-3 text-sky-500 shrink-0"></i>
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-sm font-semibold shrink-0">${patient.firstName[0]}${patient.lastName[0]}</div>
+        <div class="min-w-0">
+          <button onclick="openPatientSummaryModal('${patient.id}')" class="group flex items-center gap-1.5 text-base font-semibold text-ink hover:text-primary-600">${patient.firstName} ${patient.lastName}<i data-lucide="external-link" class="w-3.5 h-3.5 text-neutral-400 group-hover:text-primary-600 shrink-0"></i></button>
+          <div class="text-xs text-neutral-500 mt-0.5">${patient.phone}</div>
+          <div class="text-xs text-neutral-500 truncate">${patient.email}</div>
+        </div>
       </div>
-      <div class="text-xs text-slate-500 mt-1">${patient.phone}</div>
-      <div class="text-xs text-slate-500">${patient.email}</div>
 
       ${patient.tags && patient.tags.length ? `
       <div class="flex flex-wrap gap-1.5 mt-3">
         ${patient.tags.map((tag, i) => {
-          const colors = ["bg-green-100 text-green-700", "bg-teal-100 text-teal-700", "bg-sky-100 text-sky-700", "bg-purple-100 text-purple-700"];
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${colors[i % 4]}">${tag} <span class="opacity-50 cursor-default">&times;</span></span>`;
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-100 text-neutral-700 border border-neutral-200">${tag} <span class="opacity-50 cursor-default">&times;</span></span>`;
         }).join("")}
       </div>
       ` : ""}
 
-      <div class="border-t border-stone-200 mt-4"></div>
+      <div class="border-t border-neutral-200 mt-4"></div>
 
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Last Appointment</h3>
+      <h3 class="section-label mt-4 mb-2">Last Appointment</h3>
       ${patient.lastAppointment ? `
-        <div onclick="openLastAppointment('${patient.id}')" class="cursor-pointer rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50 p-2 transition-colors">
-          <div class="text-sm text-slate-700">${formatDate(patient.lastAppointment.date)}</div>
-          <div class="text-xs text-slate-500">${formatTime(patient.lastAppointment.time)} · ${patient.lastAppointment.provider}</div>
-          <div class="text-xs text-slate-500 mt-1">${patient.lastAppointment.type}</div>
+        <div onclick="openLastAppointment('${patient.id}')" class="card-interactive">
+          <div class="text-sm font-semibold text-ink">${formatDate(patient.lastAppointment.date)}</div>
+          <div class="text-xs text-neutral-500 mt-0.5">${formatTime(patient.lastAppointment.time)} · ${patient.lastAppointment.provider}</div>
+          <div class="text-xs text-neutral-500">${patient.lastAppointment.type}</div>
           <div class="mt-2">${apptBadge(patient.lastAppointment.state)}</div>
         </div>
-      ` : '<p class="text-xs text-slate-400">No previous appointments</p>'}
+      ` : '<p class="text-xs text-neutral-400">No previous appointments</p>'}
 
       ${nextAppt ? `
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-5 mb-2">Next Appointment</h3>
-        <div onclick="openApptSummaryModalForAppointment('${nextAppt.id}')" class="cursor-pointer rounded-lg border border-slate-200 hover:border-sky-300 hover:bg-sky-50 p-2 transition-colors">
-          <div class="text-sm text-slate-700">${formatDate(nextAppt.date)}</div>
-          <div class="text-xs text-slate-500">${formatTime(nextAppt.time)} · ${nextAppt.provider}</div>
-          <div class="text-xs text-slate-500 mt-1">${nextAppt.type}</div>
+        <h3 class="section-label mt-5 mb-2">Next Appointment</h3>
+        <div onclick="openApptSummaryModalForAppointment('${nextAppt.id}')" class="card-interactive">
+          <div class="text-sm font-semibold text-ink">${formatDate(nextAppt.date)}</div>
+          <div class="text-xs text-neutral-500 mt-0.5">${formatTime(nextAppt.time)} · ${nextAppt.provider}</div>
+          <div class="text-xs text-neutral-500">${nextAppt.type}</div>
           <div class="mt-2">${apptBadge(nextAppt.state)}</div>
         </div>
-      ` : '<p class="text-xs text-slate-400 mt-4">No upcoming appointments</p>'}
+      ` : '<p class="text-xs text-neutral-400 mt-4">No upcoming appointments</p>'}
 
-      <button onclick="showCreateAppointmentStub('${patient.firstName} ${patient.lastName}')" class="mt-5 w-full px-3 py-1.5 text-xs font-medium bg-white border border-sky-600 text-sky-700 rounded hover:bg-sky-600 hover:text-white transition-colors cursor-pointer">Create New Appointment</button>
+      <button onclick="showCreateAppointmentStub('${patient.firstName} ${patient.lastName}')" class="mt-4 w-full btn btn-secondary"><i data-lucide="calendar-plus" class="w-4 h-4 text-neutral-500"></i>Create New Appointment</button>
 
-      <div class="border-t border-stone-200 mt-5"></div>
+      <div class="border-t border-neutral-200 mt-5"></div>
 
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Consent</h3>
-      <div class="divide-y divide-slate-100 text-xs">
+      <h3 class="section-label mt-4 mb-2">Consent</h3>
+      <div class="divide-y divide-neutral-100 text-xs">
         ${[
           ["SMS",         "sms",         patient.consent.sms,         patient.consent.carrierStop],
           ["Email",       "email",       patient.consent.email,       false],
@@ -673,21 +679,20 @@ function renderDrilldown(threadId) {
           ["Marketing",   "marketing",   patient.consent.marketing,   false],
         ].map(([label, key, value, isLocked]) => `
           <div class="flex items-center justify-between py-1.5">
-            <span class="text-slate-600">${label}</span>
+            <span class="text-sm text-neutral-700">${label}</span>
             ${isLocked ? `
               <div class="flex items-center gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">${value ? 'On' : 'Off'}</span>
-                <span class="text-red-500" title="Carrier STOP active"><i data-lucide="lock" class="w-3 h-3"></i></span>
+                <span class="pill pill-neutral"><i data-lucide="lock" class="w-3 h-3 text-red-500"></i>${value ? 'On' : 'Off'}</span>
               </div>
             ` : `
-              <div class="flex items-center gap-0.5">
-                <button onclick="togglePatientConsent('${patient.id}', '${key}', true)" class="px-2 py-0.5 rounded-l-full text-xs ${value ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">On</button>
-                <button onclick="togglePatientConsent('${patient.id}', '${key}', false)" class="px-2 py-0.5 rounded-r-full text-xs ${!value ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">Off</button>
+              <div class="flex items-center p-0.5 rounded-lg bg-neutral-100">
+                <button onclick="togglePatientConsent('${patient.id}', '${key}', true)" class="px-2.5 py-0.5 rounded-md text-xs font-medium ${value ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-500 hover:text-ink'}">On</button>
+                <button onclick="togglePatientConsent('${patient.id}', '${key}', false)" class="px-2.5 py-0.5 rounded-md text-xs font-medium ${!value ? 'bg-white text-red-600 shadow-sm' : 'text-neutral-500 hover:text-ink'}">Off</button>
               </div>
             `}
           </div>
         `).join("")}
-        ${patient.consent.carrierStop ? '<div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-red-600 text-xs font-medium">⚠️ Carrier STOP active — SMS locked until patient texts START.</div>' : ''}
+        ${patient.consent.carrierStop ? '<div class="mt-2 flex items-start gap-2 p-2.5 bg-red-50 border border-red-100 rounded-lg text-red-700 text-xs font-medium"><i data-lucide="lock" class="w-3.5 h-3.5 shrink-0 mt-px"></i>Carrier STOP active — SMS locked until patient texts START.</div>' : ''}
       </div>
 
       </div>
@@ -752,19 +757,19 @@ function openLastAppointment(patientId) {
 function showLastApptStub(patientName, status) {
   const modal = document.createElement("div");
   modal.id = "last-appt-stub-modal";
-  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[200]";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+    <div class="bg-white rounded-2xl shadow-pop p-6 w-[420px] flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold text-slate-800">Last Appointment</h2>
-        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h2 class="text-lg font-semibold text-ink">Last Appointment</h2>
+        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="btn-icon -mr-2"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+      <div class="flex gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 text-sm text-primary-900"><i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-primary-600"></i><div>
         In the full product, clicking on this will navigate the user to the <strong>Appointment Summary</strong> popup for <strong>${patientName}'s</strong> last appointment marked as <strong>${status}</strong>.
-      </div>
+      </div></div>
       <div class="flex justify-end">
-        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+        <button onclick="document.getElementById('last-appt-stub-modal').remove()" class="btn btn-secondary">Close</button>
       </div>
     </div>
   `;
@@ -776,19 +781,19 @@ function showLastApptStub(patientName, status) {
 function showNextApptStub(patientName) {
   const modal = document.createElement("div");
   modal.id = "next-appt-stub-modal";
-  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[200]";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+    <div class="bg-white rounded-2xl shadow-pop p-6 w-[420px] flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold text-slate-800">Next Appointment</h2>
-        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h2 class="text-lg font-semibold text-ink">Next Appointment</h2>
+        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="btn-icon -mr-2"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+      <div class="flex gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 text-sm text-primary-900"><i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-primary-600"></i><div>
         In the full product, clicking this will navigate the user to the <strong>Appointment Summary</strong> popup. The user can reschedule or cancel/delete the appointment by changing its status.
-      </div>
+      </div></div>
       <div class="flex justify-end">
-        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+        <button onclick="document.getElementById('next-appt-stub-modal').remove()" class="btn btn-secondary">Close</button>
       </div>
     </div>
   `;
@@ -805,21 +810,21 @@ function showCreateAppointmentStub(patientName) {
 
   const modal = document.createElement("div");
   modal.id = "create-appt-stub-modal";
-  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[200]";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div class="bg-white rounded-xl shadow-xl p-6 w-[400px] flex flex-col gap-4">
+    <div class="bg-white rounded-2xl shadow-pop p-6 w-[420px] flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold text-slate-800">Create New Appointment</h2>
-        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="text-slate-400 hover:text-slate-600">
+        <h2 class="text-lg font-semibold text-ink">Create New Appointment</h2>
+        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="btn-icon -mr-2">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 text-sm text-sky-800">
+      <div class="flex gap-3 bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 text-sm text-primary-900"><i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-primary-600"></i><div>
         In the full product, selecting <strong>Create New Appointment</strong> for <strong>${patientName}</strong> navigates the user to the <strong>Schedule New Appointment</strong> popup to schedule an appointment.
-      </div>
+      </div></div>
       <div class="flex justify-end">
-        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Close</button>
+        <button onclick="document.getElementById('create-appt-stub-modal').remove()" class="btn btn-secondary">Close</button>
       </div>
     </div>
   `;
@@ -984,44 +989,44 @@ function bulkToggleStar() {
 function openNewMessageModal() {
   const modal = document.createElement("div");
   modal.id = "new-message-modal";
-  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[200]";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div class="bg-white rounded-lg shadow-xl w-[500px] max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h2 class="text-lg font-semibold text-slate-900">New Message</h2>
-        <button onclick="document.getElementById('new-message-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+    <div class="bg-white rounded-2xl shadow-pop w-[520px] max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200">
+        <h2 class="text-lg font-semibold text-ink">New Message</h2>
+        <button onclick="document.getElementById('new-message-modal').remove()" class="btn-icon -mr-2"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="px-6 py-4 flex-1 overflow-auto">
-        <label class="block text-xs font-medium text-slate-600 mb-1">Patient</label>
+        <label class="block text-sm font-medium text-ink mb-1.5">Patient</label>
         <input id="nm-patient-search" type="text" placeholder="Search by name..." oninput="filterNewMessagePatients()"
-          class="w-full border border-slate-200 rounded px-3 py-2 text-sm mb-1 focus:outline-none focus:border-sky-500">
-        <div id="nm-patient-results" class="max-h-32 overflow-auto border border-slate-200 rounded mb-3 hidden"></div>
-        <div id="nm-selected-patient" class="hidden mb-3 p-3 bg-slate-50 rounded border border-slate-200"></div>
-        <div id="nm-channel-section" class="mb-3 opacity-40 pointer-events-none">
-          <label class="block text-xs font-medium text-slate-600 mb-1.5">Message Type</label>
+          class="input mb-1">
+        <div id="nm-patient-results" class="max-h-40 overflow-auto menu mb-3 hidden"></div>
+        <div id="nm-selected-patient" class="hidden mb-4 p-3 bg-primary-50 rounded-xl border border-primary-100"></div>
+        <div id="nm-channel-section" class="mb-4 opacity-40 pointer-events-none">
+          <label class="block text-sm font-medium text-ink mb-1.5">Message Type</label>
           <div class="flex gap-4">
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
               <input type="checkbox" id="nm-ch-sms" onchange="toggleNmChannel('sms')" disabled
-                class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+                class="w-4 h-4 rounded border-neutral-300">
               SMS
             </label>
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
               <input type="checkbox" id="nm-ch-email" onchange="toggleNmChannel('email')" disabled
-                class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+                class="w-4 h-4 rounded border-neutral-300">
               Email
             </label>
           </div>
-          <div id="nm-channel-warning" class="hidden mt-1.5 text-xs text-red-500"></div>
+          <div id="nm-channel-warning" class="hidden mt-1.5 text-xs font-medium text-red-600"></div>
         </div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Message</label>
+        <label class="block text-sm font-medium text-ink mb-1.5">Message</label>
         <div class="flex gap-2 mb-2">
           <div class="relative">
-            <button onclick="toggleNmTemplated(event)" class="flex items-center gap-1.5 border border-slate-300 text-slate-600 rounded px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Templated Responses <i data-lucide="chevron-down" class="w-4 h-4 shrink-0"></i></button>
-            <div id="nm-templated-dropdown" class="hidden absolute top-full left-0 mt-1 w-64 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 max-h-64 overflow-auto">
+            <button onclick="toggleNmTemplated(event)" class="btn btn-secondary"><i data-lucide="message-square-text" class="w-4 h-4 text-neutral-500"></i>Templates <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-neutral-400"></i></button>
+            <div id="nm-templated-dropdown" class="hidden absolute top-full left-0 mt-1.5 w-72 menu z-50 max-h-64 overflow-auto">
               ${AppState.templatedResponses.map(tr => `
-                <div onclick="insertNmTemplated('${tr.id}')" class="px-3 py-2 text-sm hover:bg-sky-50 cursor-pointer">
-                  <div class="font-medium text-slate-700">${tr.title}</div>
+                <div onclick="insertNmTemplated('${tr.id}')" class="menu-item">
+                  <div class="font-medium text-ink">${tr.title}</div>
                 </div>
               `).join("")}
             </div>
@@ -1029,11 +1034,11 @@ function openNewMessageModal() {
         </div>
         <textarea id="nm-body" rows="3" placeholder="Type a message..."
           oninput="validateNewMessageForm()"
-          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"></textarea>
+          class="input h-auto py-2 leading-relaxed"></textarea>
       </div>
-      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="document.getElementById('new-message-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
-        <button id="nm-send-btn" onclick="sendNewMessage()" disabled class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">Send</button>
+      <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-2xl flex justify-end gap-2">
+        <button onclick="document.getElementById('new-message-modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button id="nm-send-btn" onclick="sendNewMessage()" disabled class="btn btn-primary disabled:pointer-events-none">Send</button>
       </div>
     </div>
   `;
@@ -1062,9 +1067,9 @@ function filterNewMessagePatients() {
     const sms = p.consent.sms && !p.consent.carrierStop;
     const email = p.consent.email;
     return `
-      <div onclick="selectNmPatient('${p.id}')" class="px-3 py-2 hover:bg-sky-50 cursor-pointer flex items-center justify-between">
-        <span class="text-sm text-slate-700">${p.firstName} ${p.lastName}</span>
-        <span class="text-xs text-slate-400">${p.phone}</span>
+      <div onclick="selectNmPatient('${p.id}')" class="menu-item justify-between">
+        <span class="text-sm text-ink">${p.firstName} ${p.lastName}</span>
+        <span class="text-xs text-neutral-400">${p.phone}</span>
       </div>
     `;
   }).join("");
@@ -1086,19 +1091,20 @@ function selectNmPatient(patientId) {
     selected.classList.remove("hidden");
     selected.innerHTML = `
       <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-slate-900">${patient.firstName} ${patient.lastName}</span>
-        <button onclick="nmDeselectPatient()" class="text-xs text-slate-400 hover:text-slate-600">✕</button>
+        <span class="text-sm font-semibold text-ink">${patient.firstName} ${patient.lastName}</span>
+        <button onclick="nmDeselectPatient()" class="btn-icon w-6 h-6 -mr-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       </div>
-      <div class="text-xs text-slate-500 mt-1">${patient.phone} · ${patient.email}</div>
-      <div class="flex gap-3 mt-2 text-xs">
-        <span class="${sms ? 'text-green-600' : 'text-red-500'}">SMS: ${sms ? '✅ Opted In' : '⚠️ Opted Out'}</span>
-        <span class="${email ? 'text-green-600' : 'text-red-500'}">Email: ${email ? '✅ Opted In' : '⚠️ Opted Out'}</span>
+      <div class="text-xs text-neutral-500 mt-0.5">${patient.phone} · ${patient.email}</div>
+      <div class="flex flex-wrap gap-1.5 mt-2">
+        <span class="pill ${sms ? 'pill-success' : 'pill-danger'}"><i data-lucide="${sms ? 'check' : 'ban'}" class="w-3 h-3"></i>SMS ${sms ? 'opted in' : 'opted out'}</span>
+        <span class="pill ${email ? 'pill-success' : 'pill-danger'}"><i data-lucide="${email ? 'check' : 'ban'}" class="w-3 h-3"></i>Email ${email ? 'opted in' : 'opted out'}</span>
+        ${patient.consent.carrierStop ? '<span class="pill pill-danger"><i data-lucide="lock" class="w-3 h-3"></i>Carrier STOP</span>' : ''}
       </div>
-      ${patient.consent.carrierStop ? '<div class="text-xs text-red-500 mt-1 font-medium">⚠️ Carrier STOP active</div>' : ''}
     `;
   }
   nmApplyChannelPresets(sms, email);
   validateNewMessageForm();
+  if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
 function nmDeselectPatient() {
@@ -1136,7 +1142,7 @@ function nmApplyChannelPresets(canSms, canEmail) {
 
   if (warn) {
     if (!canSms && !canEmail) {
-      warn.textContent = "⚠️ This patient cannot receive any messages.";
+      warn.textContent = "This patient cannot receive any messages.";
       warn.classList.remove("hidden");
     } else {
       warn.textContent = "";
@@ -1258,61 +1264,62 @@ function navigateToThreadWithControllerUpdate(threadId) {
 function openBlastModal() {
   const modal = document.createElement("div");
   modal.id = "blast-modal";
-  modal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[200]";
+  modal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[200]";
   modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
   modal.innerHTML = `
-    <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h2 class="text-lg font-semibold text-slate-900">Clinic Blast</h2>
-        <button onclick="document.getElementById('blast-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+    <div class="bg-white rounded-2xl shadow-pop w-[540px] max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200">
+        <h2 class="text-lg font-semibold text-ink">Clinic Blast</h2>
+        <button onclick="document.getElementById('blast-modal').remove()" class="btn-icon -mr-2"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="px-6 py-4 flex-1 overflow-auto">
-        <label class="block text-xs font-medium text-slate-600 mb-1">Audience</label>
-        <div class="flex flex-col gap-0 mb-4">
-          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <label class="block text-sm font-medium text-ink mb-1.5">Audience</label>
+        <div class="flex flex-col gap-2 mb-5">
+          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
             <input type="radio" name="blast-audience" value="all" onchange="setBlastAudience('all')" checked
-              class="w-4 h-4 accent-sky-600">
+              class="w-4 h-4">
             All
           </label>
           <div class="flex items-center gap-3">
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
               <input type="radio" name="blast-audience" value="physician" onchange="setBlastAudience('physician')"
-                class="w-4 h-4 accent-sky-600">
+                class="w-4 h-4">
               Physician
             </label>
             <select id="blast-physician-select" onchange="setBlastPhysician(this.value)" disabled
-              class="flex-1 border border-slate-200 rounded px-2 py-1.5 text-sm text-slate-700 focus:outline-none focus:border-sky-500 disabled:opacity-40 disabled:cursor-not-allowed">
+              class="input flex-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-neutral-50">
               <option value="">Select a physician...</option>
               ${[...new Set(AppState.appointments.map(a => a.provider))].sort().map(p => `<option value="${p}">${p}</option>`).join("")}
             </select>
           </div>
         </div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Channel</label>
-        <div class="flex gap-4 mb-4">
-          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <label class="block text-sm font-medium text-ink mb-1.5">Channel</label>
+        <div class="flex gap-4 mb-5">
+          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
             <input type="checkbox" id="blast-ch-sms" onchange="setBlastChannel()" checked
-              class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+              class="w-4 h-4 rounded border-neutral-300">
             SMS
           </label>
-          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <label class="flex items-center gap-2 text-sm text-neutral-700 cursor-pointer">
             <input type="checkbox" id="blast-ch-email" onchange="setBlastChannel()" checked
-              class="w-4 h-4 rounded border-slate-300 accent-sky-600">
+              class="w-4 h-4 rounded border-neutral-300">
             Email
           </label>
         </div>
-        <div id="blast-audience" class="mb-4 p-3 bg-slate-50 border border-slate-200 rounded text-xs text-slate-600"></div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Message Body</label>
+        <div id="blast-audience" class="mb-5 px-3 py-2.5 bg-primary-50 border border-primary-100 rounded-lg text-sm text-primary-900"></div>
+        <label class="block text-sm font-medium text-ink mb-1.5">Message Body</label>
         <textarea id="blast-body" rows="3" placeholder="Enter your blast message..."
           oninput="validateBlastForm()"
-          class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-sky-500"></textarea>
+          class="input h-auto py-2 leading-relaxed"></textarea>
       </div>
-      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="document.getElementById('blast-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
-        <button id="blast-send-btn" onclick="sendBlast()" disabled class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">Send Blast</button>
+      <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-2xl flex justify-end gap-2">
+        <button onclick="document.getElementById('blast-modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button id="blast-send-btn" onclick="sendBlast()" disabled class="btn btn-primary disabled:pointer-events-none">Send Blast</button>
       </div>
     </div>
   `;
   document.body.appendChild(modal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
   blastChannel = { sms: true, email: true };
   blastAudience = "all";
   blastPhysician = "";
@@ -1407,23 +1414,24 @@ function sendBlast() {
 
   const confirmModal = document.createElement("div");
   confirmModal.id = "blast-confirm-modal";
-  confirmModal.className = "fixed inset-0 bg-black/40 flex items-center justify-center z-[300]";
+  confirmModal.className = "fixed inset-0 bg-neutral-900/40 backdrop-blur-[2px] flex items-center justify-center z-[300]";
   confirmModal.innerHTML = `
-    <div class="bg-white rounded-lg shadow-xl w-[420px] flex flex-col">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h2 class="text-lg font-semibold text-slate-900">Confirm Blast</h2>
-        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+    <div class="bg-white rounded-2xl shadow-pop w-[440px] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200">
+        <h2 class="text-lg font-semibold text-ink">Confirm Blast</h2>
+        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="btn-icon -mr-2"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="px-6 py-5">
-        <p class="text-sm text-slate-700">You are about to send a <strong>${channelLabel}</strong> message to <strong>${count} patient${count !== 1 ? 's' : ''}</strong>. Would you like to continue?</p>
+        <p class="text-sm text-neutral-700 leading-relaxed">You are about to send a <strong>${channelLabel}</strong> message to <strong>${count} patient${count !== 1 ? 's' : ''}</strong>. Would you like to continue?</p>
       </div>
-      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancel</button>
-        <button onclick="confirmSendBlast()" class="px-4 py-2 text-sm bg-sky-600 text-white rounded font-medium hover:bg-sky-700">Yes, Send Blast</button>
+      <div class="px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-2xl flex justify-end gap-2">
+        <button onclick="document.getElementById('blast-confirm-modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="confirmSendBlast()" class="btn btn-primary">Yes, Send Blast</button>
       </div>
     </div>
   `;
   document.body.appendChild(confirmModal);
+  if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
 function confirmSendBlast() {
@@ -1462,12 +1470,13 @@ function confirmSendBlast() {
 
 router.registerScreen("inbox", function (container, params) {
   container.innerHTML = `
-    <div class="flex h-full -m-6" style="height: calc(100vh - 3rem);">
+    <div class="flex h-full -m-6" style="height: calc(100vh - 3.5rem);">
       ${renderThreadList(container, params)}
-      <div class="flex-1 flex items-center justify-center text-slate-400 text-sm">
+      <div class="flex-1 flex items-center justify-center text-neutral-500 text-sm">
         <div class="text-center">
-          <i data-lucide="message-square" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
-          <p>Select a conversation to view messages</p>
+          <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary-100 flex items-center justify-center"><i data-lucide="messages-square" class="w-7 h-7 text-primary-600"></i></div>
+          <p class="text-base font-semibold text-ink">No conversation selected</p>
+          <p class="mt-1">Select a conversation to view messages</p>
         </div>
       </div>
     </div>
@@ -1486,7 +1495,7 @@ router.registerScreen("inbox/thread", function (container, params) {
   }
 
   container.innerHTML = `
-    <div class="flex h-full -m-6" style="height: calc(100vh - 3rem);">
+    <div class="flex h-full -m-6" style="height: calc(100vh - 3.5rem);">
       ${renderThreadList(container, params)}
       ${renderDrilldown(params.threadId)}
     </div>

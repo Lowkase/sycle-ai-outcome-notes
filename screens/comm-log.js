@@ -88,26 +88,26 @@ router.registerScreen("comm-log", function (container, params) {
   function colHeader(col, label) {
     const isSorted = clSortCol === col;
     const arrow = isSorted ? (clSortAsc ? ' ↑' : ' ↓') : '';
-    return `<th class="px-3 py-2 cursor-pointer hover:text-slate-700 select-none" onclick="clSort('${col}')">${label}${arrow}</th>`;
+    return `<th class="px-3 py-2 cursor-pointer hover:text-neutral-700 select-none" onclick="clSort('${col}')">${label}${arrow}</th>`;
   }
 
   // Badge helpers
   function chBadge(ch) {
     return ch === "email"
       ? '<span class="text-xs px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">Email</span>'
-      : '<span class="text-xs px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">SMS</span>';
+      : '<span class="text-xs px-1.5 py-0.5 rounded bg-primary-100 text-primary-700">SMS</span>';
   }
   function dirBadge(dir) {
     return dir === "outbound"
-      ? '<span class="text-sky-600 text-xs font-medium">↑ Out</span>'
-      : '<span class="text-slate-600 text-xs font-medium">↓ In</span>';
+      ? '<span class="text-primary-600 text-xs font-medium">↑ Out</span>'
+      : '<span class="text-neutral-600 text-xs font-medium">↓ In</span>';
   }
   function statusBadge(status) {
     const map = { delivered: "bg-green-100 text-green-700", failed: "bg-red-100 text-red-700", pending: "bg-amber-100 text-amber-700" };
-    return `<span class="text-xs px-1.5 py-0.5 rounded ${map[status] || 'bg-slate-100 text-slate-600'}">${status}</span>`;
+    return `<span class="text-xs px-1.5 py-0.5 rounded ${map[status] || 'bg-neutral-100 text-neutral-600'}">${status}</span>`;
   }
   function eventBadge(evt) {
-    return `<span class="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${evt.replace(/_/g, ' ')}</span>`;
+    return `<span class="text-xs px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600">${evt.replace(/_/g, ' ')}</span>`;
   }
 
   // Event options
@@ -120,68 +120,68 @@ router.registerScreen("comm-log", function (container, params) {
     <div class="max-w-full">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Communication Log</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Patient messaging activity log</p>
+          <h1 class="text-2xl font-bold text-neutral-900">Communication Log</h1>
+          <p class="text-sm text-neutral-500 mt-0.5">Patient messaging activity log</p>
         </div>
-        <button onclick="clExport()" class="bg-white border border-slate-200 rounded px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+        <button onclick="clExport()" class="bg-white border border-neutral-200 rounded px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-2">
           <i data-lucide="download" class="w-4 h-4"></i> Export CSV
         </button>
       </div>
 
       <!-- Filters -->
-      <div class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+      <div class="bg-white border border-neutral-200 rounded-lg p-4 mb-4">
         <!-- Row 1: Date From, Date To, Patient -->
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Date From</label>
+            <label class="block text-xs text-neutral-500 mb-1">Date From</label>
             <input type="date" value="${clPendingFilters.dateFrom}" onchange="clPendingFilters.dateFrom = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
           </div>
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Date To</label>
+            <label class="block text-xs text-neutral-500 mb-1">Date To</label>
             <input type="date" value="${clPendingFilters.dateTo}" onchange="clPendingFilters.dateTo = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
           </div>
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Patient</label>
+            <label class="block text-xs text-neutral-500 mb-1">Patient</label>
             <input type="text" placeholder="Name..." value="${clPendingFilters.patient}"
               oninput="clPendingFilters.patient = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
           </div>
         </div>
         <!-- Row 2: Channel, Direction, Status, Event Type -->
         <div class="grid grid-cols-4 gap-3 mt-3">
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Channel</label>
+            <label class="block text-xs text-neutral-500 mb-1">Channel</label>
             <select onchange="clPendingFilters.channel = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
               <option value="">All</option>
               <option value="sms" ${clPendingFilters.channel === 'sms' ? 'selected' : ''}>SMS</option>
               <option value="email" ${clPendingFilters.channel === 'email' ? 'selected' : ''}>Email</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Direction</label>
+            <label class="block text-xs text-neutral-500 mb-1">Direction</label>
             <select onchange="clPendingFilters.direction = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
               <option value="">All</option>
               <option value="outbound" ${clPendingFilters.direction === 'outbound' ? 'selected' : ''}>Outbound</option>
               <option value="inbound" ${clPendingFilters.direction === 'inbound' ? 'selected' : ''}>Inbound</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Status</label>
+            <label class="block text-xs text-neutral-500 mb-1">Status</label>
             <select onchange="clPendingFilters.status = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
               <option value="">All</option>
               <option value="delivered" ${clPendingFilters.status === 'delivered' ? 'selected' : ''}>Delivered</option>
               <option value="failed" ${clPendingFilters.status === 'failed' ? 'selected' : ''}>Failed</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-500 mb-1">Event Type</label>
+            <label class="block text-xs text-neutral-500 mb-1">Event Type</label>
             <select onchange="clPendingFilters.event = this.value;"
-              class="w-full border border-slate-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-sky-500">
+              class="w-full border border-neutral-200 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-primary-500">
               <option value="">All Events</option>
               ${allEvents.map(e => `<option value="${e}" ${clPendingFilters.event === e ? 'selected' : ''}>${e.replace(/_/g, ' ')}</option>`).join("")}
             </select>
@@ -189,22 +189,22 @@ router.registerScreen("comm-log", function (container, params) {
         </div>
         <!-- Row 3: Clear + Search -->
         <div class="mt-3 flex items-center justify-end gap-3">
-          <button onclick="clClearFilters()" class="text-xs text-sky-700 hover:underline">Clear</button>
-          <button onclick="clApplySearch()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium rounded px-4 py-1.5">Search</button>
+          <button onclick="clClearFilters()" class="text-xs text-primary-700 hover:underline">Clear</button>
+          <button onclick="clApplySearch()" class="bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium rounded px-4 py-1.5">Search</button>
         </div>
       </div>
 
       <!-- Row count -->
       <div class="flex items-center justify-between mb-2">
-        <p class="text-sm text-slate-500">${totalRows} message${totalRows !== 1 ? 's' : ''}${clFilters.patient || clFilters.channel || clFilters.direction || clFilters.status || clFilters.event || clFilters.dateFrom || clFilters.dateTo ? ' <span class="text-xs text-sky-600">(filtered)</span>' : ''}</p>
+        <p class="text-sm text-neutral-500">${totalRows} message${totalRows !== 1 ? 's' : ''}${clFilters.patient || clFilters.channel || clFilters.direction || clFilters.status || clFilters.event || clFilters.dateFrom || clFilters.dateTo ? ' <span class="text-xs text-primary-600">(filtered)</span>' : ''}</p>
       </div>
 
       <!-- Table -->
-      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="bg-white border border-neutral-200 rounded-lg overflow-hidden">
         <div class="overflow-auto">
           <table class="w-full text-xs">
-            <thead class="bg-slate-50">
-              <tr class="text-left text-slate-500 uppercase tracking-wider">
+            <thead class="bg-neutral-50">
+              <tr class="text-left text-neutral-500 uppercase tracking-wider">
                 ${colHeader("timestamp", "Timestamp")}
                 ${colHeader("patient", "Patient")}
                 ${colHeader("direction", "Direction")}
@@ -214,34 +214,34 @@ router.registerScreen("comm-log", function (container, params) {
                 ${colHeader("staff", "Staff")}
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-50">
+            <tbody class="divide-y divide-neutral-50">
               ${pageRows.map(r => `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-3 py-2 text-slate-500 whitespace-nowrap">${formatTimestamp(r.timestamp)}</td>
+                <tr class="hover:bg-neutral-50">
+                  <td class="px-3 py-2 text-neutral-500 whitespace-nowrap">${formatTimestamp(r.timestamp)}</td>
                   <td class="px-3 py-2">
-                    ${r.patient ? `<a href="#patient/${r.patient.id}" class="text-sky-700 hover:underline font-medium">${r.patientName}</a>` : r.patientName}
+                    ${r.patient ? `<a href="#patient/${r.patient.id}" class="text-primary-700 hover:underline font-medium">${r.patientName}</a>` : r.patientName}
                   </td>
                   <td class="px-3 py-2">${dirBadge(r.direction)}</td>
                   <td class="px-3 py-2">${chBadge(r.channel)}</td>
                   <td class="px-3 py-2">${eventBadge(r.messageEvent)}</td>
                   <td class="px-3 py-2">${statusBadge(r.status)}</td>
-                  <td class="px-3 py-2 text-slate-500">${r.staffMember || '—'}</td>
+                  <td class="px-3 py-2 text-neutral-500">${r.staffMember || '—'}</td>
                 </tr>
               `).join("")}
-              ${pageRows.length === 0 ? '<tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">No messages match the current filters.</td></tr>' : ''}
+              ${pageRows.length === 0 ? '<tr><td colspan="7" class="px-3 py-8 text-center text-neutral-400">No messages match the current filters.</td></tr>' : ''}
             </tbody>
           </table>
         </div>
 
         <!-- Pagination -->
-        <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-slate-50">
-          <span class="text-xs text-slate-500">Showing ${startIdx + 1}–${Math.min(startIdx + CL_PER_PAGE, totalRows)} of ${totalRows}</span>
+        <div class="flex items-center justify-between px-4 py-3 border-t border-neutral-200 bg-neutral-50">
+          <span class="text-xs text-neutral-500">Showing ${startIdx + 1}–${Math.min(startIdx + CL_PER_PAGE, totalRows)} of ${totalRows}</span>
           <div class="flex gap-1">
             <button onclick="clPage = Math.max(1, clPage - 1); router.rerenderCurrentScreen();"
-              class="px-2.5 py-1 rounded text-xs ${clPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-200'}">← Prev</button>
+              class="px-2.5 py-1 rounded text-xs ${clPage === 1 ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-200'}">← Prev</button>
             ${clPaginationButtons(totalPages)}
             <button onclick="clPage = Math.min(${totalPages}, clPage + 1); router.rerenderCurrentScreen();"
-              class="px-2.5 py-1 rounded text-xs ${clPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-200'}">Next →</button>
+              class="px-2.5 py-1 rounded text-xs ${clPage === totalPages ? 'text-neutral-300 cursor-not-allowed' : 'text-neutral-700 hover:bg-neutral-200'}">Next →</button>
           </div>
         </div>
       </div>
@@ -283,7 +283,7 @@ function clPaginationButtons(totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1)
       .map(p => `<button onclick="clPage=${p}; router.rerenderCurrentScreen();"
-        class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-sky-600 text-white' : 'text-slate-700 hover:bg-slate-200'}">${p}</button>`)
+        class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-200'}">${p}</button>`)
       .join("");
   }
   // Simplified: show first, current-1, current, current+1, last
@@ -292,9 +292,9 @@ function clPaginationButtons(totalPages) {
   let html = "";
   let prev = 0;
   sorted.forEach(p => {
-    if (p - prev > 1) html += '<span class="text-xs text-slate-400 px-1">…</span>';
+    if (p - prev > 1) html += '<span class="text-xs text-neutral-400 px-1">…</span>';
     html += `<button onclick="clPage=${p}; router.rerenderCurrentScreen();"
-      class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-sky-600 text-white' : 'text-slate-700 hover:bg-slate-200'}">${p}</button>`;
+      class="px-2.5 py-1 rounded text-xs ${p === clPage ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-200'}">${p}</button>`;
     prev = p;
   });
   return html;

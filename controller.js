@@ -6,10 +6,10 @@ function showToast(message, type) {
   const container = document.getElementById("toast-container");
   if (!container) return;
   const colors = {
-    success: "bg-green-600",
-    warning: "bg-amber-500",
+    success: "bg-primary-600",
+    warning: "bg-amber-600",
     error: "bg-red-600",
-    info: "bg-sky-600"
+    info: "bg-neutral-800"
   };
   const icons = {
     success: "✓",
