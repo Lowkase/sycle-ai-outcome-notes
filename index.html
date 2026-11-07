@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sycle — Patient Communications</title>
+  <title>Sycle — Scheduler &amp; AI Notes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@
   <div id="top-bar" class="fixed top-0 left-0 right-0 h-14 bg-white border-b border-neutral-200 flex items-center px-4 z-50">
     <div class="flex items-center gap-3">
       <!-- Logo -->
-      <button class="flex items-center gap-2.5 pr-3 mr-1 border-r border-neutral-200 h-8 cursor-pointer" onclick="selectModule('dashboard')" title="Sycle home">
+      <button class="flex items-center gap-2.5 pr-3 mr-1 border-r border-neutral-200 h-8 cursor-pointer" onclick="selectModule('scheduler')" title="Sycle home">
         <span class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
           <img src="images/icon.png" alt="" class="h-5 w-auto brightness-0 invert">
         </span>
@@ -135,10 +135,11 @@
       <div class="relative" id="module-dropdown-wrapper">
         <button onclick="toggleModuleDropdown()" class="topbar-btn">
           <i data-lucide="layout-grid" class="w-4 h-4 text-primary-600"></i>
-          <span id="module-dropdown-label">Communications</span>
+          <span id="module-dropdown-label">Scheduler</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400"></i>
         </button>
         <div id="module-dropdown" class="hidden absolute top-full left-0 mt-1.5 w-52 menu z-[100]">
+          <a data-module="scheduler" onclick="selectModule('scheduler')" class="menu-item">Scheduler</a>
           <a data-module="dashboard" onclick="selectModule('dashboard')" class="menu-item">Dashboard</a>
           <a data-module="communications" onclick="selectModule('communications')" class="menu-item">Communications</a>
           <a data-module="settings" onclick="selectModule('settings')" class="menu-item">Company Settings</a>
@@ -162,6 +163,8 @@
         </div>
       </div>
     </div>
+    <!-- Persistent recording pill (AI Notes) -->
+    <div id="rec-pill" class="hidden absolute left-1/2 -translate-x-1/2 h-10 pl-3 pr-1.5 rounded-full bg-white border border-red-200 shadow-pop flex items-center gap-3"></div>
     <div class="ml-auto flex items-center gap-1.5">
       <!-- Search -->
       <div class="flex items-center h-9 bg-neutral-50 border border-neutral-200 rounded-lg px-3 gap-2 w-72 min-w-0 shrink mr-2 cursor-text hover:border-neutral-300">
@@ -219,6 +222,7 @@
 
   <!-- Scripts in load order -->
   <script src="data.js"></script>
+  <script src="data-notes.js"></script>
   <script src="state.js"></script>
   <script src="ui.js"></script>
   <script src="router.js"></script>
@@ -228,6 +232,10 @@
   <script src="screens/settings.js"></script>
   <script src="screens/patient-summary.js"></script>
   <script src="screens/comm-log.js"></script>
+  <script src="screens/scheduler.js"></script>
+  <script src="screens/outcome.js"></script>
+  <script src="screens/recorder.js"></script>
+  <script src="screens/recording-history.js"></script>
 
 </body>
 </html>

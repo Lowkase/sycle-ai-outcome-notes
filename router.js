@@ -3,6 +3,11 @@
 // ─── Module → Route mapping ─────────────────────────────────────────────────────
 // Top-level modules in the dropdown, each maps to a default route and sidebar config
 const MODULE_CONFIG = {
+  scheduler: {
+    label: "Scheduler",
+    defaultRoute: "scheduler",
+    sidebar: [] // Calendar uses the full width
+  },
   dashboard: {
     label: "Dashboard",
     defaultRoute: "dashboard",
@@ -40,6 +45,7 @@ const MODULE_CONFIG = {
 
 // Determine which module a route belongs to
 function getModuleForRoute(route) {
+  if (route === "scheduler" || route === "outcome") return "scheduler";
   if (route === "dashboard") return "dashboard";
   if (route === "inbox" || route === "inbox/thread") return "communications";
   if (route === "settings") return "settings";
@@ -49,7 +55,7 @@ function getModuleForRoute(route) {
   return "dashboard";
 }
 
-let currentModule = "dashboard";
+let currentModule = "scheduler";
 
 // ─── Module dropdown functions (global) ─────────────────────────────────────────
 
@@ -163,7 +169,7 @@ const router = (function () {
   }
 
   function parseHash() {
-    const hash = location.hash.slice(1) || "dashboard";
+    const hash = location.hash.slice(1) || "scheduler";
     const [pathWithParams] = hash.split("?");
     const path = pathWithParams;
 
@@ -201,6 +207,12 @@ const router = (function () {
     }
     if (path === "clinic-settings") {
       return { route: "clinic-settings", params: { ...params, subpage: "contact-info" } };
+    }
+
+    // #outcome/:visitId
+    const outcomeMatch = path.match(/^outcome\/(.+)$/);
+    if (outcomeMatch) {
+      return { route: "outcome", params: { ...params, visitId: outcomeMatch[1] } };
     }
 
     // #patient/:id

@@ -5,6 +5,7 @@
 const UI = (function () {
   const APPT_STATES = {
     Confirmed:       ["pill-success", "check"],
+    Arrived:         ["pill-info",    "door-open"],
     Completed:       ["pill-success", "circle-check"],
     "Not Confirmed": ["pill-warning", "clock"],
     Reschedule:      ["pill-warning", "calendar-clock"],
